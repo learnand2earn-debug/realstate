@@ -4,6 +4,7 @@ import {
   motion,
   useInView,
   useMotionValue,
+  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -25,6 +26,7 @@ import {
   Headset,
   Heart,
   House,
+  KeyRound,
   Mail,
   MapPin,
   Maximize2,
@@ -34,217 +36,33 @@ import {
   Play,
   Search,
   Send,
+  Shield,
   ShieldCheck,
   Sparkles,
   Star,
   UserRound,
   X,
 } from 'lucide-react';
-
-const properties = [
-  {
-    id: 1,
-    title: 'Beverly Hills Luxury Villa',
-    location: 'Beverly Hills, USA',
-    price: 450000,
-    priceLabel: '$450,000',
-    status: 'For Sale',
-    type: 'Villa',
-    beds: 5,
-    baths: 4,
-    area: '3,500 sqft',
-    image: '/images/luxury-villa.jpg',
-    description: 'A remarkable modern villa featuring warm architectural lighting, designer interiors, landscaped gardens, private infinity pool, and sweeping city views.',
-  },
-  {
-    id: 2,
-    title: 'Hamptons Modern House',
-    location: 'New York, USA',
-    price: 320000,
-    priceLabel: '$320,000',
-    status: 'For Sale',
-    type: 'House',
-    beds: 4,
-    baths: 3,
-    area: '2,800 sqft',
-    image: '/images/modern-house.jpg',
-    description: 'Contemporary family living meets timeless design in this beautifully planned residence with bright open rooms, cedar accents, and private outdoor retreat.',
-  },
-  {
-    id: 3,
-    title: 'Kensington Luxury Apartment',
-    location: 'London, UK',
-    price: 2500,
-    priceLabel: '$2,500/mo',
-    status: 'For Rent',
-    type: 'Apartment',
-    beds: 2,
-    baths: 2,
-    area: '1,200 sqft',
-    image: '/images/luxury-apartment.jpg',
-    description: 'A refined city apartment in an exceptional London development, offering premium finishes, 24/7 concierge amenities, and a private landscaped courtyard.',
-  },
-  {
-    id: 4,
-    title: 'Palm Jumeirah Dream Villa',
-    location: 'Dubai, UAE',
-    price: 720000,
-    priceLabel: '$720,000',
-    status: 'For Sale',
-    type: 'Villa',
-    beds: 6,
-    baths: 5,
-    area: '5,000 sqft',
-    image: '/images/dream-villa.jpg',
-    description: 'An impressive resort-style residence with a stunning pool, expansive entertaining areas, and beautifully illuminated modern beachfront architecture.',
-  },
-  {
-    id: 5,
-    title: 'Miami Waterfront Modern Villa',
-    location: 'Miami, USA',
-    price: 680000,
-    priceLabel: '$680,000',
-    status: 'For Sale',
-    type: 'Villa',
-    beds: 5,
-    baths: 5,
-    area: '4,400 sqft',
-    image: '/images/miami-villa.jpg',
-    description: 'Breathtaking coastal luxury with direct private dock access, sleek outdoor entertaining terrace, sparkling pool, and floor-to-ceiling glass.',
-  },
-  {
-    id: 6,
-    title: 'Manhattan Sky Penthouse',
-    location: 'New York, USA',
-    price: 4800,
-    priceLabel: '$4,800/mo',
-    status: 'For Rent',
-    type: 'Apartment',
-    beds: 3,
-    baths: 3,
-    area: '2,100 sqft',
-    image: '/images/manhattan-penthouse.jpg',
-    description: 'High-floor urban sanctuary offering wrap-around terrace vistas of Central Park, custom Italian cabinetry, and private elevator entry.',
-  },
-  {
-    id: 7,
-    title: 'Champs-Élysées Designer Loft',
-    location: 'Paris, France',
-    price: 395000,
-    priceLabel: '$395,000',
-    status: 'For Sale',
-    type: 'Apartment',
-    beds: 3,
-    baths: 2,
-    area: '1,850 sqft',
-    image: '/images/paris-loft.jpg',
-    description: 'Artfully curated Parisian loft featuring high sculpted ceilings, herringbone hardwood floors, and exquisite contemporary marble finishes.',
-  },
-  {
-    id: 8,
-    title: 'Bel Air Architectural Mansion',
-    location: 'Los Angeles, USA',
-    price: 890000,
-    priceLabel: '$890,000',
-    status: 'For Sale',
-    type: 'House',
-    beds: 7,
-    baths: 6,
-    area: '6,200 sqft',
-    image: '/images/la-mansion.jpg',
-    description: 'An architectural tour de force set on a private knoll, boasting dramatic double-height glass atriums, spa pavilion, and sunset panorama.',
-  },
-];
-
-const agents = [
-  {
-    id: 1,
-    name: 'Alexander Hayes',
-    role: 'Principal Luxury Broker',
-    deals: '140+ Properties Sold',
-    phone: '+92 314 6801274',
-    email: 'alexander@dreamhome.com',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&h=400&q=80',
-    specialty: 'Villas & Penthouses',
-  },
-  {
-    id: 2,
-    name: 'Sophia Martinez',
-    role: 'Senior Real Estate Advisor',
-    deals: '95+ Prime Leases',
-    phone: '+92 314 6801274',
-    email: 'sophia@dreamhome.com',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&h=400&q=80',
-    specialty: 'Waterfront & Luxury Apartments',
-  },
-  {
-    id: 3,
-    name: 'Marcus Vance',
-    role: 'Investment Portfolio Director',
-    deals: '$120M+ Closed Deals',
-    phone: '+92 314 6801274',
-    email: 'marcus@dreamhome.com',
-    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=400&q=80',
-    specialty: 'Commercial & Private Mansions',
-  },
-];
-
-const testimonials = [
-  {
-    id: 1,
-    name: 'David & Claire Sterling',
-    location: 'Beverly Hills, CA',
-    quote: 'DreamHome made our villa acquisition seamless and enjoyable. Their attention to detail and concierge-level advisory exceeded every expectation.',
-    rating: 5,
-    tag: 'Villa Purchase',
-  },
-  {
-    id: 2,
-    name: 'Tariq Al-Mansoor',
-    location: 'Palm Jumeirah, Dubai',
-    quote: 'Outstanding professional guidance. Marcus and the team secured an off-market beachfront property that is now the centerpiece of our family portfolio.',
-    rating: 5,
-    tag: 'Luxury Investment',
-  },
-  {
-    id: 3,
-    name: 'Eleanor Bennett',
-    location: 'Mayfair, London',
-    quote: 'From virtual tour to keys in hand within 10 days. The level of trust, speed, and discretion they provide is truly unmatched in the industry.',
-    rating: 5,
-    tag: 'Penthouse Lease',
-  },
-];
-
-const articles = [
-  {
-    id: 1,
-    title: 'Top 7 Luxury Architecture Trends Shaping 2026 Residences',
-    category: 'Architecture',
-    date: 'Oct 28, 2026',
-    readTime: '4 min read',
-    image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=600&h=380&q=80',
-    snippet: 'Discover why seamless indoor-outdoor infinity designs, smart thermal envelope walls, and biophilic stone accents are dominating premier property requests.',
-  },
-  {
-    id: 2,
-    title: 'A Global Guide to Ultra-Prime Real Estate Investment',
-    category: 'Market Trends',
-    date: 'Oct 22, 2026',
-    readTime: '6 min read',
-    image: 'https://images.unsplash.com/photo-1512915922686-57c11dde9b6b?auto=format&fit=crop&w=600&h=380&q=80',
-    snippet: 'Analyzing high-yield opportunities in Dubai, London, and New York. Expert strategies to safeguard wealth through trophy residential assets.',
-  },
-  {
-    id: 3,
-    title: 'Smart Home Automation: What High-Net-Worth Buyers Expect',
-    category: 'Lifestyle',
-    date: 'Oct 15, 2026',
-    readTime: '5 min read',
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&h=380&q=80',
-    snippet: 'From circadian mood illumination to discrete AI climate management, see what modern luxury buyers demand before closing.',
-  },
-];
+import {
+  agents,
+  articles,
+  initialAffiliateReferrals,
+  initialAffiliates,
+  initialAppointments,
+  initialClientDocuments,
+  initialLeads,
+  initialPayoutHistory,
+  initialProperties,
+  testimonials,
+} from './data/siteData';
+import {
+  AboutPage,
+  ContactPage,
+  LegalPage,
+  PropertiesPage,
+  ServicesPage,
+} from './components/Pages';
+import { PortalWorkspace } from './components/Portals';
 
 const features = [
   { icon: House, title: 'Trusted Agency', subtitle: '7+ Years' },
@@ -256,19 +74,61 @@ const features = [
 
 const ease = [0.22, 1, 0.36, 1];
 
-function Logo() {
+function usePersistedState(key, initialValue) {
+  const [state, setState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {}
+  }, [key, state]);
+
+  return [state, setState];
+}
+
+function Logo({ onClick }) {
   return (
-    <a className="logo" href="#home" aria-label="DreamHome Real Estate home">
-      <span className="logo-mark"><House strokeWidth={1.55} /></span>
-      <span className="logo-copy">
-        <strong>DreamHome</strong>
-        <small>Real Estate</small>
-      </span>
-    </a>
+    <motion.a
+      className="logo"
+      href="#home"
+      aria-label="W Holdings Real Estate home"
+      onClick={(e) => {
+        if (onClick) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ duration: 0.25, ease }}
+    >
+      <img src="/images/logo.png" alt="W Holdings" className="logo-img" />
+    </motion.a>
   );
 }
 
-function Navbar({ onConsultation, favoriteCount, onToggleFavoritesOnly, favoritesOnly }) {
+function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  return <motion.div className="scroll-progress-bar" style={{ scaleX }} aria-hidden="true" />;
+}
+
+function Navbar({
+  activePage,
+  onNavigate,
+  onOpenPortal,
+  onConsultation,
+  favoriteCount,
+  onToggleFavoritesOnly,
+  favoritesOnly,
+}) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -281,32 +141,192 @@ function Navbar({ onConsultation, favoriteCount, onToggleFavoritesOnly, favorite
 
   const close = () => setOpen(false);
 
+  const navGo = (page, sectionId) => {
+    close();
+    onNavigate(page, sectionId);
+  };
+
+  const portalGo = (role) => {
+    close();
+    onOpenPortal(role);
+  };
+
   return (
-    <header className={`navbar ${scrolled ? 'is-scrolled' : ''}`}>
+    <motion.header
+      className={`navbar ${scrolled ? 'is-scrolled' : ''}`}
+      initial={{ y: -24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease }}
+    >
       <div className="nav-inner container">
-        <Logo />
+        <Logo onClick={() => navGo('home')} />
+
         <nav className={`nav-links ${open ? 'is-open' : ''}`} aria-label="Main navigation">
-          <a className="active" href="#home" onClick={close}>Home</a>
+          <a
+            className={activePage === 'home' ? 'active' : ''}
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              navGo('home');
+            }}
+          >
+            Home
+          </a>
+
           <div className="nav-dropdown">
-            <a href="#properties" onClick={close}>Properties <ChevronDown /></a>
+            <a
+              className={activePage === 'properties' ? 'active' : ''}
+              href="#properties"
+              onClick={(e) => {
+                e.preventDefault();
+                navGo('properties');
+              }}
+            >
+              Properties <ChevronDown />
+            </a>
             <div className="dropdown-menu">
-              <a href="#properties" onClick={close}>Popular Properties</a>
-              <a href="#search" onClick={close}>Search & Filter</a>
+              <a
+                href="#properties-catalog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navGo('properties');
+                }}
+              >
+                Full Property Catalog
+              </a>
+              <a
+                href="#properties"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navGo('home', 'properties');
+                }}
+              >
+                Featured Residences
+              </a>
+              <a
+                href="#search"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navGo('home', 'search');
+                }}
+              >
+                Quick Search
+              </a>
             </div>
           </div>
-          <a href="#about" onClick={close}>About</a>
-          <a href="#services" onClick={close}>Services</a>
-          <a href="#agents" onClick={close}>Agents</a>
-          <a href="#testimonials" onClick={close}>Reviews</a>
-          <a href="#blog" onClick={close}>Insights</a>
-          <a href="#contact" onClick={close}>Contact</a>
+
+          <a
+            className={activePage === 'services' ? 'active' : ''}
+            href="#services"
+            onClick={(e) => {
+              e.preventDefault();
+              navGo('services');
+            }}
+          >
+            Services
+          </a>
+
+          <a
+            className={activePage === 'about' ? 'active' : ''}
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              navGo('about');
+            }}
+          >
+            About
+          </a>
+
+          <a
+            href="#blog"
+            onClick={(e) => {
+              e.preventDefault();
+              navGo('home', 'blog');
+            }}
+          >
+            Insights
+          </a>
+
+          <a
+            className={activePage === 'contact' ? 'active' : ''}
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              navGo('contact');
+            }}
+          >
+            Contact
+          </a>
+
+          <div className="nav-dropdown">
+            <a
+              className={activePage === 'portal' ? 'active' : 'nav-portal-trigger'}
+              href="#portal"
+              onClick={(e) => {
+                e.preventDefault();
+                portalGo('client');
+              }}
+            >
+              Portals <ChevronDown />
+            </a>
+            <div className="dropdown-menu dropdown-portals">
+              <a
+                href="#client-portal"
+                onClick={(e) => {
+                  e.preventDefault();
+                  portalGo('client');
+                }}
+              >
+                <KeyRound style={{ width: '13px', height: '13px' }} /> Client Portal
+              </a>
+              <a
+                href="#affiliate-portal"
+                onClick={(e) => {
+                  e.preventDefault();
+                  portalGo('affiliate');
+                }}
+              >
+                <Handshake style={{ width: '13px', height: '13px' }} /> Affiliate Portal
+              </a>
+              <a
+                href="#admin-portal"
+                onClick={(e) => {
+                  e.preventDefault();
+                  portalGo('admin');
+                }}
+              >
+                <Shield style={{ width: '13px', height: '13px' }} /> Admin Portal
+              </a>
+            </div>
+          </div>
+
           <div className="mobile-nav-actions">
-            <a className="phone-link" href="tel:+923146801274"><Phone /> +92 314 6801274</a>
-            <button className="button button-gold" onClick={() => { close(); onConsultation(); }}>
+            <div className="mobile-portal-grid">
+              <button type="button" className="button button-outline" onClick={() => portalGo('client')}>
+                Client Portal
+              </button>
+              <button type="button" className="button button-outline" onClick={() => portalGo('affiliate')}>
+                Affiliate Portal
+              </button>
+              <button type="button" className="button button-outline" onClick={() => portalGo('admin')}>
+                Admin Portal
+              </button>
+            </div>
+            <a className="phone-link" href="tel:+923146801274">
+              <Phone /> +92 314 6801274
+            </a>
+            <button
+              className="button button-gold"
+              onClick={() => {
+                close();
+                onConsultation();
+              }}
+            >
               Get Free Consultation <ArrowRight />
             </button>
           </div>
         </nav>
+
         <div className="nav-actions">
           {favoriteCount > 0 && (
             <button
@@ -320,11 +340,11 @@ function Navbar({ onConsultation, favoriteCount, onToggleFavoritesOnly, favorite
               <span>Saved ({favoriteCount})</span>
             </button>
           )}
-          <a className="phone-link" href="tel:+923146801274" aria-label="Call DreamHome">
+          <a className="phone-link" href="tel:+923146801274" aria-label="Call W Holdings">
             <Phone /> <span>+92 314 6801274</span>
           </a>
           <button className="button button-gold consultation-button" onClick={() => onConsultation()}>
-            <span>Get Free Consultation</span> <ArrowRight />
+            <span>Free Consultation</span> <ArrowRight />
           </button>
           <button
             className={`menu-button ${open ? 'open' : ''}`}
@@ -337,25 +357,25 @@ function Navbar({ onConsultation, favoriteCount, onToggleFavoritesOnly, favorite
           </button>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }
 
-function Reveal({ children, className = '', delay = 0, y = 28 }) {
+function Reveal({ children, className = '', delay = 0, y = 26, scale = 0.985 }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.75, delay, ease }}
+      initial={{ opacity: 0, y, scale }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.72, delay, ease }}
     >
       {children}
     </motion.div>
   );
 }
 
-function Hero({ onTour }) {
+function Hero({ onTour, onExplore }) {
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 45, damping: 22 });
@@ -371,57 +391,86 @@ function Hero({ onTour }) {
 
   const container = {
     hidden: {},
-    visible: { transition: { staggerChildren: 0.11, delayChildren: 0.12 } },
+    visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
   };
   const item = {
-    hidden: { opacity: 0, y: 24 },
+    hidden: { opacity: 0, y: 22 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease } },
   };
 
   return (
-    <section className="hero" id="home" onMouseMove={onMouseMove} onMouseLeave={() => { mx.set(0); my.set(0); }}>
+    <section
+      className="hero"
+      id="home"
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+    >
       <motion.div
         className="hero-image"
         style={{ x: imageX, y: imageY }}
         animate={{ scale: [1.02, 1.05, 1.02] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
       />
       <div className="hero-shade" />
       <div className="hero-glow" />
+      <div className="hero-mist hero-mist-1" aria-hidden="true" />
+      <div className="hero-mist hero-mist-2" aria-hidden="true" />
       <div className="particles" aria-hidden="true">
-        {Array.from({ length: 16 }, (_, index) => (
-          <span key={index} style={{ '--i': index, left: `${6 + ((index * 17) % 90)}%`, top: `${15 + ((index * 23) % 72)}%` }} />
+        {Array.from({ length: 14 }, (_, index) => (
+          <span
+            key={index}
+            style={{
+              '--i': index,
+              left: `${6 + ((index * 17) % 90)}%`,
+              top: `${15 + ((index * 23) % 72)}%`,
+            }}
+          />
         ))}
       </div>
-      <motion.div className="hero-content container" variants={container} initial="hidden" animate="visible">
+      <motion.div
+        className="hero-content container"
+        variants={container}
+        initial="hidden"
+        animate="visible"
+      >
         <motion.div className="eyebrow" variants={item}>
-          <Sparkles /> Your Dream Home Awaits
+          <Sparkles /> Nathia Gali • Galiyat, Pakistan
         </motion.div>
         <motion.h1 variants={item}>
           <span>Find Your</span>
           <strong>Dream Property</strong>
         </motion.h1>
-        <motion.h2 variants={item}>with DreamHome Real Estate</motion.h2>
+        <motion.h2 variants={item}>with W Holdings Real Estate</motion.h2>
         <motion.p variants={item}>
-          Buy, Sell or Rent the perfect property with confidence.<br />
-          Your trusted real estate partner for a better tomorrow.
+          Buy, Sell or Rent mountain villas, pine chalets & estates in Nathia Gali, Pakistan.
+          <br />
+          Your trusted Galiyat real estate partner for enduring family & investment value.
         </motion.p>
         <motion.div className="hero-buttons" variants={item}>
-          <a className="button button-gold button-large" href="#properties">
+          <button className="button button-gold button-large" type="button" onClick={onExplore}>
             Explore Properties <ArrowRight />
-          </a>
+          </button>
           <button className="button button-outline button-large" type="button" onClick={onTour}>
-            <span className="play-icon"><Play fill="currentColor" /></span> Watch Video
+            <span className="play-icon">
+              <Play fill="currentColor" />
+            </span>{' '}
+            Watch Video
           </button>
         </motion.div>
       </motion.div>
-      <div className="scroll-hint" aria-hidden="true"><span /></div>
+      <div className="scroll-hint" aria-hidden="true">
+        <span />
+      </div>
     </section>
   );
 }
 
 function SearchPanel({ filters, setFilters, onSearch }) {
-  const update = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
+  const update = (key) => (event) =>
+    setFilters((current) => ({ ...current, [key]: event.target.value }));
   return (
     <form className="search-panel" id="search" onSubmit={onSearch}>
       <label className="search-field">
@@ -445,11 +494,12 @@ function SearchPanel({ filters, setFilters, onSearch }) {
           <small>Location</small>
           <span className="select-wrap">
             <select value={filters.location} onChange={update('location')} aria-label="Property location">
-              <option>All Cities</option>
-              <option value="USA">USA (New York, Beverly Hills, Miami, LA)</option>
-              <option value="UK">UK (London)</option>
-              <option value="UAE">UAE (Dubai)</option>
-              <option value="France">France (Paris)</option>
+              <option value="All Cities">All Galiyat Zones</option>
+              <option value="Nathia Gali">Nathia Gali (Miranjani, Lalazar, Kalabagh)</option>
+              <option value="Mushkpuri">Mushkpuri Trail</option>
+              <option value="Dunga Gali">Dunga Gali</option>
+              <option value="Ayubia">Ayubia Road</option>
+              <option value="Changla">Changla Gali</option>
             </select>
             <ChevronDown />
           </span>
@@ -479,15 +529,23 @@ function SearchPanel({ filters, setFilters, onSearch }) {
 
 function Features() {
   return (
-    <section className="features container" id="services" aria-label="Why choose DreamHome">
+    <section className="features container" id="services" aria-label="Why choose W Holdings">
       {features.map((feature, index) => {
         const Icon = feature.icon;
         return (
-          <Reveal key={feature.title} delay={index * 0.07} y={20}>
-            <div className="feature-card">
+          <Reveal key={feature.title} delay={index * 0.08} y={24} scale={0.95}>
+            <motion.div
+              className="feature-card"
+              whileHover={{ y: -6, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            >
               <Icon />
-              <p>{feature.title}<span>{feature.subtitle}</span></p>
-            </div>
+              <p>
+                {feature.title}
+                <span>{feature.subtitle}</span>
+              </p>
+            </motion.div>
           </Reveal>
         );
       })}
@@ -512,25 +570,44 @@ function PropertyCard({ property, favorite, onFavorite, onOpen, index }) {
 
   return (
     <motion.article
+      layout
       className="property-card"
-      initial={{ opacity: 0, y: 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 32, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.65, delay: index * 0.06, ease }}
+      transition={{ duration: 0.6, delay: Math.min(index * 0.05, 0.25), ease }}
+      whileHover={{ y: -7 }}
       onMouseMove={onTilt}
       onMouseLeave={resetTilt}
     >
-      <div className="property-image" onClick={() => onOpen(property)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(property)}>
-        <img src={property.image} alt={`${property.title} in ${property.location}, ${property.priceLabel}`} loading="lazy" />
+      <div
+        className="property-image"
+        onClick={() => onOpen(property)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === 'Enter' && onOpen(property)}
+      >
+        <img
+          src={property.image}
+          alt={`${property.title} in ${property.location}, ${property.priceLabel}`}
+          loading="lazy"
+        />
         <div className="property-shade" />
-        <span className={`status-badge ${property.status === 'For Rent' ? 'badge-rent' : 'badge-sale'}`}>
+        <span
+          className={`status-badge ${property.status === 'For Rent' ? 'badge-rent' : 'badge-sale'}`}
+        >
           {property.status}
         </span>
         <span className="property-price">{property.priceLabel}</span>
-        <button
+        <motion.button
           className={`favorite-button ${favorite ? 'is-favorite' : ''}`}
           type="button"
-          aria-label={favorite ? `Remove ${property.title} from favorites` : `Save ${property.title} to favorites`}
+          whileHover={{ scale: 1.14 }}
+          whileTap={{ scale: 0.82 }}
+          aria-label={
+            favorite ? `Remove ${property.title} from favorites` : `Save ${property.title} to favorites`
+          }
           aria-pressed={favorite}
           onClick={(e) => {
             e.stopPropagation();
@@ -538,15 +615,23 @@ function PropertyCard({ property, favorite, onFavorite, onOpen, index }) {
           }}
         >
           <Heart fill={favorite ? 'currentColor' : 'none'} stroke={favorite ? 'currentColor' : '#ffffff'} />
-        </button>
+        </motion.button>
       </div>
       <button className="property-info" type="button" onClick={() => onOpen(property)}>
         <h3>{property.title}</h3>
-        <p><MapPin /> {property.location}</p>
+        <p>
+          <MapPin /> {property.location}
+        </p>
         <div className="property-specs">
-          <span><BedDouble /> {property.beds} Beds</span>
-          <span><Bath /> {property.baths} Baths</span>
-          <span><Maximize2 /> {property.area}</span>
+          <span>
+            <BedDouble /> {property.beds} Beds
+          </span>
+          <span>
+            <Bath /> {property.baths} Baths
+          </span>
+          <span>
+            <Maximize2 /> {property.area}
+          </span>
         </div>
       </button>
     </motion.article>
@@ -572,7 +657,12 @@ function CountUp({ value, suffix }) {
     return () => cancelAnimationFrame(frame);
   }, [visible, value]);
 
-  return <strong ref={ref}>{count}{suffix}</strong>;
+  return (
+    <strong ref={ref}>
+      {count}
+      {suffix}
+    </strong>
+  );
 }
 
 function About({ onLearnMore }) {
@@ -581,37 +671,59 @@ function About({ onLearnMore }) {
       <div className="about-ambient" />
       <div className="about-grid container">
         <Reveal className="about-visual">
-          <img src="/images/about-city.jpg" alt="Modern illuminated city and luxury DreamHome property" loading="lazy" />
+          <img src="/images/about-city.jpg" alt="Nathia Gali pine mountain valley and chalets in Pakistan" loading="lazy" />
         </Reveal>
         <Reveal className="about-copy" delay={0.1}>
-          <span className="section-kicker">About DreamHome</span>
-          <h2>Building Better Lives, <span>One Home at a Time</span></h2>
-          <p>DreamHome Real Estate is a leading property solutions provider, offering the best residential and commercial properties worldwide. With our expert team and trusted services, we make real estate simple and stress-free.</p>
-          <button className="button button-gold" type="button" onClick={onLearnMore}>Learn More <ArrowRight /></button>
+          <span className="section-kicker">About W Holdings</span>
+          <h2>
+            Nathia Gali Estates, <span>Crafted for Generations</span>
+          </h2>
+          <p>
+            W Holdings Real Estate specializes in GDA-verified mountain villas, cedar chalets, and holiday residences across Nathia Gali and the Galiyat belt of Pakistan. With on-ground teams and transparent transfer handling, owning in the hills is effortless.
+          </p>
+          <button className="button button-gold" type="button" onClick={onLearnMore}>
+            Learn More <ArrowRight />
+          </button>
         </Reveal>
         <Reveal className="stats-card" delay={0.18}>
-          <div><House /><CountUp value={10} suffix="K+" /><span>Happy Clients</span></div>
-          <div><Building2 /><CountUp value={5} suffix="K+" /><span>Properties Listed</span></div>
-          <div><Star /><CountUp value={99} suffix="%" /><span>Client Satisfaction</span></div>
+          <div>
+            <House />
+            <CountUp value={10} suffix="K+" />
+            <span>Happy Clients</span>
+          </div>
+          <div>
+            <Building2 />
+            <CountUp value={5} suffix="K+" />
+            <span>Properties Listed</span>
+          </div>
+          <div>
+            <Star />
+            <CountUp value={99} suffix="%" />
+            <span>Client Satisfaction</span>
+          </div>
         </Reveal>
       </div>
     </section>
   );
 }
 
-function AgentsSection({ onSelectAgent }) {
+function AgentsSection() {
   return (
     <section className="agents-section container" id="agents">
       <Reveal className="section-heading">
         <div>
           <h2>Meet Our Expert Advisors</h2>
-          <p>Dedicated real estate specialists committed to your lifestyle and wealth goals</p>
+          <p>Dedicated real estate specialists committed to your lifestyle and portfolio goals</p>
         </div>
       </Reveal>
       <div className="agents-grid">
         {agents.map((agent, index) => (
-          <Reveal key={agent.id} delay={index * 0.1}>
-            <div className="agent-card">
+          <Reveal key={agent.id} delay={index * 0.1} y={28} scale={0.96}>
+            <motion.div
+              className="agent-card"
+              whileHover={{ y: -7, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+            >
               <div className="agent-avatar-wrap">
                 <img src={agent.avatar} alt={agent.name} className="agent-avatar" loading="lazy" />
               </div>
@@ -624,7 +736,9 @@ function AgentsSection({ onSelectAgent }) {
               <div className="agent-actions">
                 <a
                   className="button button-gold"
-                  href={`https://wa.me/923146801274?text=${encodeURIComponent(`Hello ${agent.name}, I am contacting you through DreamHome Real Estate to inquire about properties.`)}`}
+                  href={`https://wa.me/923146801274?text=${encodeURIComponent(
+                    `Hello ${agent.name}, I am contacting you through W Holdings Real Estate to inquire about properties.`
+                  )}`}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -634,7 +748,7 @@ function AgentsSection({ onSelectAgent }) {
                   <Phone style={{ width: '15px', height: '15px' }} /> Call
                 </a>
               </div>
-            </div>
+            </motion.div>
           </Reveal>
         ))}
       </div>
@@ -648,13 +762,17 @@ function TestimonialsSection() {
       <Reveal className="section-heading">
         <div>
           <h2>Client Stories & Trust</h2>
-          <p>Hear from homeowners and investors who discovered their perfect match with DreamHome</p>
+          <p>Hear from homeowners and investors who discovered their residence with W Holdings</p>
         </div>
       </Reveal>
       <div className="testimonials-grid">
         {testimonials.map((item, index) => (
-          <Reveal key={item.id} delay={index * 0.1}>
-            <div className="testimonial-card">
+          <Reveal key={item.id} delay={index * 0.1} y={28} scale={0.96}>
+            <motion.div
+              className="testimonial-card"
+              whileHover={{ y: -6, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+            >
               <div>
                 <div className="testimonial-stars">
                   {Array.from({ length: item.rating }).map((_, i) => (
@@ -670,7 +788,7 @@ function TestimonialsSection() {
                 </div>
                 <span className="testimonial-tag">{item.tag}</span>
               </div>
-            </div>
+            </motion.div>
           </Reveal>
         ))}
       </div>
@@ -689,16 +807,24 @@ function BlogSection({ onReadArticle }) {
       </Reveal>
       <div className="blog-grid">
         {articles.map((article, index) => (
-          <Reveal key={article.id} delay={index * 0.1}>
-            <article className="blog-card">
+          <Reveal key={article.id} delay={index * 0.1} y={28} scale={0.96}>
+            <motion.article
+              className="blog-card"
+              whileHover={{ y: -7, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+            >
               <div className="blog-image-wrap">
                 <img src={article.image} alt={article.title} loading="lazy" />
                 <span className="blog-category-badge">{article.category}</span>
               </div>
               <div className="blog-body">
                 <div className="blog-meta">
-                  <span><Calendar /> {article.date}</span>
-                  <span><Clock /> {article.readTime}</span>
+                  <span>
+                    <Calendar /> {article.date}
+                  </span>
+                  <span>
+                    <Clock /> {article.readTime}
+                  </span>
                 </div>
                 <h3>{article.title}</h3>
                 <p>{article.snippet}</p>
@@ -710,7 +836,7 @@ function BlogSection({ onReadArticle }) {
                   Read Full Insight <ArrowRight style={{ width: '14px', height: '14px' }} />
                 </button>
               </div>
-            </article>
+            </motion.article>
           </Reveal>
         ))}
       </div>
@@ -718,7 +844,77 @@ function BlogSection({ onReadArticle }) {
   );
 }
 
-function SiteFooter({ onConsultation, onSubscribeNewsletter }) {
+function PortalShowcaseBand({ onOpenPortal }) {
+  const portals = [
+    {
+      role: 'client',
+      icon: KeyRound,
+      tag: 'Buyers & Investors',
+      title: 'Client Private Desk',
+      desc: 'Track acquisition milestones, manage your saved shortlist, schedule private viewings, and review escrow documents.',
+      cta: 'Enter Client Portal',
+    },
+    {
+      role: 'affiliate',
+      icon: Handshake,
+      tag: 'Referral Partners',
+      title: 'Affiliate Partner Network',
+      desc: 'Generate tracked referral URLs, introduce high-net-worth buyers, monitor commissions, and request wire payouts.',
+      cta: 'Enter Affiliate Portal',
+    },
+    {
+      role: 'admin',
+      icon: Shield,
+      tag: 'Leadership & Brokers',
+      title: 'Executive Admin Suite',
+      desc: 'Publish and manage property listings, oversee incoming client leads CRM, and approve affiliate commission payouts.',
+      cta: 'Enter Admin Portal',
+    },
+  ];
+
+  return (
+    <section className="portal-showcase container" aria-label="Dedicated Stakeholder Portals">
+      <Reveal className="section-heading">
+        <div>
+          <h2>Dedicated Stakeholder Portals</h2>
+          <p>Purpose-built workspaces for clients, referral partners, and brokerage management</p>
+        </div>
+      </Reveal>
+      <div className="portal-showcase-grid">
+        {portals.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <Reveal key={item.role} delay={idx * 0.08} y={24}>
+              <motion.div
+                className="portal-showcase-card"
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+              >
+                <div className="portal-showcase-top">
+                  <div className="portal-showcase-icon">
+                    <Icon />
+                  </div>
+                  <span className="portal-showcase-tag">{item.tag}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={() => onOpenPortal(item.role)}
+                >
+                  {item.cta} <ArrowRight />
+                </button>
+              </motion.div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
   const [email, setEmail] = useState('');
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -731,43 +927,88 @@ function SiteFooter({ onConsultation, onSubscribeNewsletter }) {
     <footer className="site-footer">
       <div className="footer-grid container">
         <div className="footer-brand">
-          <Logo />
+          <Logo onClick={() => onNavigate('home')} />
           <p>
-            DreamHome Real Estate connects discerning individuals and families with premier residences worldwide. Trusted guidance, seamless transactions, and unmatched luxury.
+            W Holdings Real Estate connects families and investors with GDA-verified mountain villas, pine chalets, and holiday residences across Nathia Gali & Galiyat, Pakistan.
           </p>
           <div className="footer-socials">
-            <a className="footer-social-link" href="https://wa.me/923146801274" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <a
+              className="footer-social-link"
+              href="https://wa.me/923146801274"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp"
+            >
               <MessageCircle />
             </a>
             <a className="footer-social-link" href="tel:+923146801274" aria-label="Phone">
               <Phone />
             </a>
-            <a className="footer-social-link" href="mailto:info@dreamhome.com" aria-label="Email">
+            <a className="footer-social-link" href="mailto:info@wholdings.pk" aria-label="Email">
               <Mail />
             </a>
           </div>
         </div>
 
         <div className="footer-column">
-          <h4>Navigation</h4>
+          <h4>Explore</h4>
           <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#properties">Popular Properties</a></li>
-            <li><a href="#about">About Our Agency</a></li>
-            <li><a href="#services">Services & Guarantee</a></li>
-            <li><a href="#agents">Our Real Estate Advisors</a></li>
-            <li><a href="#testimonials">Client Testimonials</a></li>
+            <li>
+              <a href="#home" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>
+                Home
+              </a>
+            </li>
+            <li>
+              <a href="#properties" onClick={(e) => { e.preventDefault(); onNavigate('properties'); }}>
+                Properties Catalog
+              </a>
+            </li>
+            <li>
+              <a href="#services" onClick={(e) => { e.preventDefault(); onNavigate('services'); }}>
+                Advisory & Services
+              </a>
+            </li>
+            <li>
+              <a href="#about" onClick={(e) => { e.preventDefault(); onNavigate('about'); }}>
+                About W Holdings
+              </a>
+            </li>
+            <li>
+              <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}>
+                Contact & Offices
+              </a>
+            </li>
           </ul>
         </div>
 
         <div className="footer-column">
-          <h4>Property Types</h4>
+          <h4>Portals & Access</h4>
           <ul>
-            <li><a href="#properties">Luxury Villas</a></li>
-            <li><a href="#properties">Modern Family Houses</a></li>
-            <li><a href="#properties">Sky Penthouses</a></li>
-            <li><a href="#properties">Waterfront Estates</a></li>
-            <li><a href="#properties">Rental Apartments</a></li>
+            <li>
+              <a href="#client-portal" onClick={(e) => { e.preventDefault(); onOpenPortal('client'); }}>
+                Client Private Portal
+              </a>
+            </li>
+            <li>
+              <a href="#affiliate-portal" onClick={(e) => { e.preventDefault(); onOpenPortal('affiliate'); }}>
+                Affiliate Partner Portal
+              </a>
+            </li>
+            <li>
+              <a href="#admin-portal" onClick={(e) => { e.preventDefault(); onOpenPortal('admin'); }}>
+                Executive Admin Portal
+              </a>
+            </li>
+            <li>
+              <a href="#agents" onClick={(e) => { e.preventDefault(); onNavigate('home', 'agents'); }}>
+                Senior Advisors
+              </a>
+            </li>
+            <li>
+              <a href="#blog" onClick={(e) => { e.preventDefault(); onNavigate('home', 'blog'); }}>
+                Market Insights
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -791,18 +1032,24 @@ function SiteFooter({ onConsultation, onSubscribeNewsletter }) {
               <Phone /> <span>+92 314 6801274</span>
             </div>
             <div className="footer-contact-item">
-              <MapPin /> <span>Beverly Hills • London • Dubai</span>
+              <MapPin /> <span>Nathia Gali • Islamabad • Lahore • Karachi</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className="footer-bottom container">
-        <p>© {new Date().getFullYear()} DreamHome Real Estate. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} W Holdings Real Estate. All rights reserved.</p>
         <div className="footer-bottom-links">
-          <a href="#home">Privacy Policy</a>
-          <a href="#home">Terms of Service</a>
-          <a href="#contact">Contact Concierge</a>
+          <a href="#privacy" onClick={(e) => { e.preventDefault(); onNavigate('privacy'); }}>
+            Privacy Policy
+          </a>
+          <a href="#terms" onClick={(e) => { e.preventDefault(); onNavigate('terms'); }}>
+            Terms of Service
+          </a>
+          <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}>
+            Contact Concierge
+          </a>
         </div>
       </div>
     </footer>
@@ -829,19 +1076,23 @@ function Modal({ children, onClose, className = '', label }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <motion.div
         className={`modal ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        initial={{ opacity: 0, y: 25, scale: 0.97 }}
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 18, scale: 0.98 }}
+        exit={{ opacity: 0, y: 16, scale: 0.98 }}
         transition={{ duration: 0.35, ease }}
       >
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Close dialog"><X /></button>
+        <button className="modal-close" type="button" onClick={onClose} aria-label="Close dialog">
+          <X />
+        </button>
         {children}
       </motion.div>
     </motion.div>
@@ -849,7 +1100,9 @@ function Modal({ children, onClose, className = '', label }) {
 }
 
 function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour }) {
-  const whatsappText = encodeURIComponent(`Hello DreamHome, I am interested in ${property.title} in ${property.location} (${property.priceLabel}). Please share more details and arrange a viewing.`);
+  const whatsappText = encodeURIComponent(
+    `Hello W Holdings, I am interested in ${property.title} in ${property.location} (${property.priceLabel}). Please share more details and arrange a viewing.`
+  );
   return (
     <Modal onClose={onClose} className="property-modal" label={`${property.title} details`}>
       <div className="modal-property-image">
@@ -858,27 +1111,53 @@ function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour
       <div className="modal-property-content">
         <span className="section-kicker">Premium Property • {property.status}</span>
         <h2>{property.title}</h2>
-        <p className="modal-location"><MapPin /> {property.location}</p>
+        <p className="modal-location">
+          <MapPin /> {property.location}
+        </p>
         <strong className="modal-price">{property.priceLabel}</strong>
         <div className="modal-specs">
-          <span><BedDouble /> {property.beds} Bedrooms</span>
-          <span><Bath /> {property.baths} Bathrooms</span>
-          <span><Maximize2 /> {property.area}</span>
+          <span>
+            <BedDouble /> {property.beds} Bedrooms
+          </span>
+          <span>
+            <Bath /> {property.baths} Bathrooms
+          </span>
+          <span>
+            <Maximize2 /> {property.area}
+          </span>
         </div>
         <p>{property.description}</p>
         <div className="amenities">
-          {['Premium finishing', 'Private parking', 'Landscaped exterior', '24/7 security', 'Smart Automation', 'Swimming Pool'].map((amenity) => (
-            <span key={amenity}><Check /> {amenity}</span>
+          {[
+            'Premium finishing',
+            'Private parking',
+            'Landscaped exterior',
+            '24/7 security',
+            'Smart Automation',
+            'Swimming Pool',
+          ].map((amenity) => (
+            <span key={amenity}>
+              <Check /> {amenity}
+            </span>
           ))}
         </div>
         <div className="modal-actions">
-          <a className="button button-gold" href={`https://wa.me/923146801274?text=${whatsappText}`} target="_blank" rel="noreferrer">
+          <a
+            className="button button-gold"
+            href={`https://wa.me/923146801274?text=${whatsappText}`}
+            target="_blank"
+            rel="noreferrer"
+          >
             <MessageCircle /> WhatsApp Agent
           </a>
           <button className="button button-outline" type="button" onClick={() => onFavorite(property)}>
             <Heart fill={favorite ? 'currentColor' : 'none'} /> {favorite ? 'Saved' : 'Save Property'}
           </button>
-          <button className="button button-gold" type="button" onClick={() => onScheduleTour(property)}>
+          <button
+            className="button button-gold"
+            type="button"
+            onClick={() => onScheduleTour(property)}
+          >
             Schedule Viewing
           </button>
         </div>
@@ -887,24 +1166,30 @@ function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour
   );
 }
 
-function TourModal({ onClose }) {
+function TourModal({ properties, onClose }) {
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
-    const interval = setInterval(() => setSlide((current) => (current + 1) % properties.length), 3000);
+    if (!playing || properties.length === 0) return;
+    const interval = setInterval(
+      () => setSlide((current) => (current + 1) % properties.length),
+      3000
+    );
     return () => clearInterval(interval);
-  }, [playing]);
+  }, [playing, properties.length]);
+
+  const currentProp = properties[slide] || properties[0];
+  if (!currentProp) return null;
 
   return (
-    <Modal onClose={onClose} className="tour-modal" label="DreamHome cinematic property tour">
+    <Modal onClose={onClose} className="tour-modal" label="W Holdings cinematic property tour">
       <div className="tour-screen">
         <AnimatePresence mode="wait">
           <motion.img
-            key={properties[slide].id}
-            src={properties[slide].image}
-            alt={properties[slide].title}
+            key={currentProp.id}
+            src={currentProp.image}
+            alt={currentProp.title}
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: playing ? 1.02 : 1 }}
             exit={{ opacity: 0 }}
@@ -912,31 +1197,85 @@ function TourModal({ onClose }) {
           />
         </AnimatePresence>
         <div className="tour-overlay" />
+        <div className="tour-mist" aria-hidden="true" />
         <div className="tour-caption">
-          <span>DreamHome Presents</span>
-          <h2>{properties[slide].title}</h2>
-          <p><MapPin /> {properties[slide].location} • <strong style={{ color: '#ffe18b' }}>{properties[slide].priceLabel}</strong></p>
+          <span>W Holdings • Nathia Gali, Pakistan</span>
+          <h2>{currentProp.title}</h2>
+          <p>
+            <MapPin /> {currentProp.location} •{' '}
+            <strong style={{ color: '#ffe18b' }}>{currentProp.priceLabel}</strong>
+          </p>
         </div>
-        <button className="tour-play" type="button" onClick={() => setPlaying((value) => !value)} aria-label={playing ? 'Pause property tour' : 'Play property tour'}>
+        <button
+          className="tour-play"
+          type="button"
+          onClick={() => setPlaying((value) => !value)}
+          aria-label={playing ? 'Pause property tour' : 'Play property tour'}
+        >
           {playing ? <span className="pause-icon">Ⅱ</span> : <Play fill="currentColor" />}
         </button>
       </div>
       <div className="tour-controls">
-        <button type="button" onClick={() => setSlide((slide - 1 + properties.length) % properties.length)} aria-label="Previous property"><ArrowLeft /></button>
-        <div>{properties.map((property, index) => <button key={property.id} className={slide === index ? 'active' : ''} type="button" onClick={() => setSlide(index)} aria-label={`Show ${property.title}`} />)}</div>
-        <span>{String(slide + 1).padStart(2, '0')} / {String(properties.length).padStart(2, '0')}</span>
-        <button type="button" onClick={() => setSlide((slide + 1) % properties.length)} aria-label="Next property"><ArrowRight /></button>
+        <button
+          type="button"
+          onClick={() => setSlide((slide - 1 + properties.length) % properties.length)}
+          aria-label="Previous property"
+        >
+          <ArrowLeft />
+        </button>
+        <div>
+          {properties.map((property, index) => (
+            <button
+              key={property.id}
+              className={slide === index ? 'active' : ''}
+              type="button"
+              onClick={() => setSlide(index)}
+              aria-label={`Show ${property.title}`}
+            />
+          ))}
+        </div>
+        <span>
+          {String(slide + 1).padStart(2, '0')} / {String(properties.length).padStart(2, '0')}
+        </span>
+        <button
+          type="button"
+          onClick={() => setSlide((slide + 1) % properties.length)}
+          aria-label="Next property"
+        >
+          <ArrowRight />
+        </button>
       </div>
     </Modal>
   );
 }
 
-function ConsultationModal({ onClose, defaultInterest = 'Buying a property' }) {
-  const [form, setForm] = useState({ name: '', phone: '', interest: defaultInterest, message: '' });
-  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onRecordLead }) {
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    interest: defaultInterest,
+    message: '',
+  });
+  const update = (key) => (event) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
   const submit = (event) => {
     event.preventDefault();
-    const text = encodeURIComponent(`Hello DreamHome, I would like a consultation.\n\nName: ${form.name}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nMessage: ${form.message || 'Please contact me to discuss my property requirements.'}`);
+    if (onRecordLead) {
+      onRecordLead({
+        clientName: form.name,
+        phone: form.phone,
+        email: 'whatsapp-consultation@client',
+        propertyTitle: form.interest,
+        interest: form.interest,
+        budget: 'Consultation',
+        notes: form.message || 'Submitted via Consultation Modal.',
+      });
+    }
+    const text = encodeURIComponent(
+      `Hello W Holdings, I would like a consultation.\n\nName: ${form.name}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nMessage: ${
+        form.message || 'Please contact me to discuss my property requirements.'
+      }`
+    );
     window.open(`https://wa.me/923146801274?text=${text}`, '_blank', 'noopener,noreferrer');
     onClose();
   };
@@ -944,35 +1283,125 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property' }) {
   return (
     <Modal onClose={onClose} className="consultation-modal" label="Get a free consultation">
       <div className="consultation-heading">
-        <span className="consultation-icon"><MessageCircle /></span>
-        <span className="section-kicker">Let’s Find Your Dream Home</span>
+        <span className="consultation-icon">
+          <MessageCircle />
+        </span>
+        <span className="section-kicker">Private Advisory</span>
         <h2>Get Free Consultation</h2>
-        <p>Tell us what you are looking for. Your request will open securely in WhatsApp with our advisory team.</p>
+        <p>
+          Tell us what you are looking for. Your inquiry is logged with our desk and opens securely in WhatsApp.
+        </p>
       </div>
       <form onSubmit={submit} className="consultation-form">
-        <label><span>Full Name</span><div><UserRound /><input required autoFocus value={form.name} onChange={update('name')} placeholder="Your full name" /></div></label>
-        <label><span>Phone Number</span><div><Phone /><input required type="tel" minLength="7" value={form.phone} onChange={update('phone')} placeholder="Your phone number" /></div></label>
-        <label><span>I am interested in</span><div><House /><select value={form.interest} onChange={update('interest')}><option>Buying a property</option><option>Selling a property</option><option>Renting a property</option><option>Investment consultation</option></select><ChevronDown /></div></label>
-        <label><span>Message <small>(optional)</small></span><div className="message-input"><Mail /><textarea value={form.message} onChange={update('message')} placeholder="Tell us about your requirements or budget" rows="3" /></div></label>
-        <button className="button button-gold button-large" type="submit">Continue on WhatsApp <Send /></button>
+        <label>
+          <span>Full Name</span>
+          <div>
+            <UserRound />
+            <input
+              required
+              autoFocus
+              value={form.name}
+              onChange={update('name')}
+              placeholder="Your full name"
+            />
+          </div>
+        </label>
+        <label>
+          <span>Phone Number</span>
+          <div>
+            <Phone />
+            <input
+              required
+              type="tel"
+              minLength="7"
+              value={form.phone}
+              onChange={update('phone')}
+              placeholder="Your phone number"
+            />
+          </div>
+        </label>
+        <label>
+          <span>I am interested in</span>
+          <div>
+            <House />
+            <select value={form.interest} onChange={update('interest')}>
+              <option>Buying a property</option>
+              <option>Selling a property</option>
+              <option>Renting a property</option>
+              <option>Investment consultation</option>
+            </select>
+            <ChevronDown />
+          </div>
+        </label>
+        <label>
+          <span>
+            Message <small>(optional)</small>
+          </span>
+          <div className="message-input">
+            <Mail />
+            <textarea
+              value={form.message}
+              onChange={update('message')}
+              placeholder="Tell us about your requirements or budget"
+              rows="3"
+            />
+          </div>
+        </label>
+        <button className="button button-gold button-large" type="submit">
+          Continue on WhatsApp <Send />
+        </button>
       </form>
-      <p className="form-note"><ShieldCheck /> Your details are directly sent to our verified WhatsApp agent at +92 314 6801274.</p>
+      <p className="form-note">
+        <ShieldCheck /> Your details are directly sent to our verified advisory desk at +92 314 6801274.
+      </p>
     </Modal>
   );
 }
 
-function AboutModal({ onClose }) {
+function AboutModal({ onClose, onOpenAboutPage }) {
   return (
-    <Modal onClose={onClose} className="about-modal" label="About DreamHome Real Estate">
+    <Modal onClose={onClose} className="about-modal" label="About W Holdings Real Estate">
       <span className="section-kicker">Our Story</span>
-      <h2>Building Better Lives,<br /><span>One Home at a Time</span></h2>
-      <p>DreamHome Real Estate helps buyers, sellers and investors make confident property decisions. Our approach combines global reach, curated trophy listings, and discreet personal advisory at every step.</p>
+      <h2>
+        Building Better Lives,
+        <br />
+        <span>One Home at a Time</span>
+      </h2>
+      <p>
+        W Holdings Real Estate helps buyers, sellers and investors make confident property decisions. Our approach combines global reach, curated trophy listings, and discreet personal advisory at every step.
+      </p>
       <div className="about-values">
-        <div><ShieldCheck /><h3>Trusted Guidance</h3><p>Clear advice and secure transactions from first viewing to final legal handover.</p></div>
-        <div><Handshake /><h3>People First</h3><p>Dedicated luxury experts who shape every search around your lifestyle and investment goals.</p></div>
-        <div><Gem /><h3>Premium Selection</h3><p>Only handpicked residences and villas chosen for lasting architectural and monetary value.</p></div>
+        <div>
+          <ShieldCheck />
+          <h3>Trusted Guidance</h3>
+          <p>Clear advice and secure transactions from first viewing to final legal handover.</p>
+        </div>
+        <div>
+          <Handshake />
+          <h3>People First</h3>
+          <p>Dedicated luxury experts who shape every search around your lifestyle and investment goals.</p>
+        </div>
+        <div>
+          <Gem />
+          <h3>Premium Selection</h3>
+          <p>Only handpicked residences and villas chosen for lasting architectural and monetary value.</p>
+        </div>
       </div>
-      <a className="button button-gold" href="tel:+923146801274"><Phone /> Talk to Our Leadership</a>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          className="button button-gold"
+          onClick={() => {
+            onClose();
+            onOpenAboutPage();
+          }}
+        >
+          View Global Offices & Heritage <ArrowRight />
+        </button>
+        <a className="button button-outline" href="tel:+923146801274">
+          <Phone /> Talk to Leadership
+        </a>
+      </div>
     </Modal>
   );
 }
@@ -981,18 +1410,47 @@ function ArticleModal({ article, onClose, onConsultation }) {
   return (
     <Modal onClose={onClose} className="consultation-modal" label={article.title}>
       <div style={{ textAlign: 'left' }}>
-        <img src={article.image} alt={article.title} style={{ width: '100%', height: '220px', objectFit: 'cover', borderRadius: '12px', marginBottom: '16px' }} />
-        <span className="blog-category-badge" style={{ position: 'static', display: 'inline-block', marginBottom: '10px' }}>{article.category}</span>
+        <img
+          src={article.image}
+          alt={article.title}
+          style={{
+            width: '100%',
+            height: '220px',
+            objectFit: 'cover',
+            borderRadius: '12px',
+            marginBottom: '16px',
+          }}
+        />
+        <span
+          className="blog-category-badge"
+          style={{ position: 'static', display: 'inline-block', marginBottom: '10px' }}
+        >
+          {article.category}
+        </span>
         <h2 style={{ fontSize: '22px', margin: '0 0 10px', color: '#fff' }}>{article.title}</h2>
-        <div style={{ display: 'flex', gap: '14px', color: '#94a3b8', fontSize: '12px', marginBottom: '16px' }}>
-          <span><Calendar style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} /> {article.date}</span>
-          <span><Clock style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} /> {article.readTime}</span>
+        <div
+          style={{
+            display: 'flex',
+            gap: '14px',
+            color: '#94a3b8',
+            fontSize: '12px',
+            marginBottom: '16px',
+          }}
+        >
+          <span>
+            <Calendar style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} />{' '}
+            {article.date}
+          </span>
+          <span>
+            <Clock style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} />{' '}
+            {article.readTime}
+          </span>
         </div>
         <p style={{ color: '#cbd5e1', lineHeight: '1.7', fontSize: '14px', marginBottom: '16px' }}>
           {article.snippet}
         </p>
         <p style={{ color: '#cbd5e1', lineHeight: '1.7', fontSize: '14px', marginBottom: '24px' }}>
-          Our research indicates that luxury real estate remains one of the strongest stores of capital in major global hubs. DreamHome Real Estate provides custom advisory for families and corporate investors looking to navigate cross-border acquisitions smoothly.
+          Our Galiyat market desk indicates that verified mountain villas and holiday chalets in Nathia Gali remain among the strongest performing residential assets in Northern Pakistan. W Holdings provides full legal, GDA NOC, and engineering advisory for domestic and overseas families.
         </p>
         <button
           className="button button-gold"
@@ -1010,17 +1468,35 @@ function ArticleModal({ article, onClose, onConsultation }) {
 }
 
 function App() {
-  const [filters, setFilters] = useState({ type: 'Any Type', location: 'All Cities', price: 'any' });
-  const [appliedFilters, setAppliedFilters] = useState(filters);
-  const [statusTab, setStatusTab] = useState('All'); // 'All' | 'For Sale' | 'For Rent' | 'Favorites'
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      const saved = localStorage.getItem('dreamhome_favorites');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+  const [activePage, setActivePage] = useState('home');
+  const [portalRole, setPortalRole] = useState('client');
+  const [portalUser, setPortalUser] = usePersistedState('wholdings_portal_user_v2', null);
+
+  const [properties, setProperties] = usePersistedState('wholdings_properties_v2', initialProperties);
+  const [favorites, setFavorites] = usePersistedState('wholdings_favorites_v2', []);
+  const [leads, setLeads] = usePersistedState('wholdings_leads_v2', initialLeads);
+  const [appointments, setAppointments] = usePersistedState(
+    'wholdings_appointments_v2',
+    initialAppointments
+  );
+  const [documents] = useState(initialClientDocuments);
+  const [affiliates, setAffiliates] = usePersistedState('wholdings_affiliates_v2', initialAffiliates);
+  const [affiliateReferrals, setAffiliateReferrals] = usePersistedState(
+    'wholdings_affiliate_referrals_v2',
+    initialAffiliateReferrals
+  );
+  const [payoutHistory, setPayoutHistory] = usePersistedState(
+    'wholdings_payout_history_v2',
+    initialPayoutHistory
+  );
+
+  const [filters, setFilters] = useState({
+    type: 'Any Type',
+    location: 'All Cities',
+    price: 'any',
   });
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+  const [statusTab, setStatusTab] = useState('All');
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [modal, setModal] = useState(null);
@@ -1028,16 +1504,47 @@ function App() {
   const [toast, setToast] = useState('');
 
   useEffect(() => {
-    try {
-      localStorage.setItem('dreamhome_favorites', JSON.stringify(favorites));
-    } catch {}
-  }, [favorites]);
-
-  useEffect(() => {
     if (!toast) return;
-    const timeout = setTimeout(() => setToast(''), 3000);
+    const timeout = setTimeout(() => setToast(''), 3200);
     return () => clearTimeout(timeout);
   }, [toast]);
+
+  const navigateTo = (page, sectionId) => {
+    setActivePage(page);
+    if (sectionId) {
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const openPortal = (role) => {
+    setPortalRole(role);
+    if (portalUser) {
+      const defaults = {
+        client: { name: 'Usman Farooq', email: 'usman.farooq@capitalpk.com' },
+        affiliate: { name: 'Zainab Malik', email: 'zainab@margallaadvisors.pk' },
+        admin: { name: 'Hamza Tariq', email: 'admin@wholdings.pk' },
+      };
+      setPortalUser({ role, ...defaults[role] });
+    }
+    setActivePage('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const switchPortalRole = (role) => {
+    setPortalRole(role);
+    if (portalUser) {
+      const defaults = {
+        client: { name: 'Usman Farooq', email: 'usman.farooq@capitalpk.com' },
+        affiliate: { name: 'Zainab Malik', email: 'zainab@margallaadvisors.pk' },
+        admin: { name: 'Hamza Tariq', email: 'admin@wholdings.pk' },
+      };
+      setPortalUser({ role, ...defaults[role] });
+    }
+  };
 
   const search = (event) => {
     event.preventDefault();
@@ -1054,17 +1561,31 @@ function App() {
     if (statusTab === 'For Rent' && property.status !== 'For Rent') return false;
 
     if (appliedFilters.type !== 'Any Type' && property.type !== appliedFilters.type) return false;
-    if (appliedFilters.location !== 'All Cities' && !property.location.toLowerCase().includes(appliedFilters.location.toLowerCase())) return false;
+    if (
+      appliedFilters.location !== 'All Cities' &&
+      !property.location.toLowerCase().includes(appliedFilters.location.toLowerCase())
+    )
+      return false;
     if (appliedFilters.price === 'under400' && property.price >= 400000) return false;
-    if (appliedFilters.price === '400to600' && (property.price < 400000 || property.price > 600000)) return false;
+    if (
+      appliedFilters.price === '400to600' &&
+      (property.price < 400000 || property.price > 600000)
+    )
+      return false;
     if (appliedFilters.price === 'over600' && property.price < 600000) return false;
     return true;
   });
 
   const toggleFavorite = (property) => {
     const exists = favorites.includes(property.id);
-    setFavorites((current) => exists ? current.filter((id) => id !== property.id) : [...current, property.id]);
-    setToast(exists ? `${property.title} removed from saved properties` : `${property.title} saved to your favorites!`);
+    setFavorites((current) =>
+      exists ? current.filter((id) => id !== property.id) : [...current, property.id]
+    );
+    setToast(
+      exists
+        ? `${property.title} removed from saved properties`
+        : `${property.title} saved to your shortlist!`
+    );
   };
 
   const resetSearch = () => {
@@ -1080,135 +1601,466 @@ function App() {
     setModal('consultation');
   };
 
+  // Connected Portal Handlers
+  const handleRecordLead = (payload) => {
+    const newLead = {
+      id: `LD-${Math.floor(1050 + Math.random() * 8900)}`,
+      clientName: payload.clientName,
+      phone: payload.phone || '+92 314 6801274',
+      email: payload.email || 'client@inquiry',
+      propertyTitle: payload.propertyTitle || 'General Portfolio',
+      interest: payload.interest || 'Buying a property',
+      budget: payload.budget || 'Upon Request',
+      status: 'New',
+      advisor: 'Hamza Tariq',
+      source: payload.source || 'Direct Website',
+      date: new Date().toISOString().slice(0, 10),
+      notes: payload.notes || '',
+    };
+    setLeads((prev) => [newLead, ...prev]);
+    setToast('Inquiry submitted to W Holdings Advisory Desk.');
+  };
+
+  const handleBookAppointment = (apt) => {
+    const newApt = {
+      id: `APT-${Math.floor(310 + Math.random() * 600)}`,
+      propertyId: apt.propertyId,
+      propertyTitle: apt.propertyTitle,
+      location: apt.location,
+      date: apt.date,
+      time: apt.time,
+      format: apt.format,
+      advisor: 'Hamza Tariq',
+      status: 'Pending Confirmation',
+    };
+    setAppointments((prev) => [newApt, ...prev]);
+    setLeads((prev) => [
+      {
+        id: `LD-${Math.floor(1050 + Math.random() * 8900)}`,
+        clientName: apt.clientName || 'Portal Client',
+        phone: 'Client Portal',
+        email: apt.clientEmail || 'client@wholdings.pk',
+        propertyTitle: apt.propertyTitle,
+        interest: 'Private Viewing',
+        budget: 'Scheduled',
+        status: 'Tour Scheduled',
+        advisor: 'Hamza Tariq',
+        source: 'Client Portal',
+        date: apt.date,
+        notes: `${apt.format} requested for ${apt.date} at ${apt.time}.`,
+      },
+      ...prev,
+    ]);
+    setToast(`Viewing request scheduled for ${apt.propertyTitle}.`);
+  };
+
+  const handleCancelAppointment = (id) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status: 'Cancelled' } : a))
+    );
+    setToast('Viewing appointment cancelled.');
+  };
+
+  const handleAddReferral = (refData) => {
+    const newRef = {
+      id: `REF-${Math.floor(710 + Math.random() * 280)}`,
+      clientName: refData.clientName,
+      propertyTitle: refData.propertyTitle,
+      dealValue: refData.dealValue,
+      commission: refData.commission,
+      stage: 'Consultation Booked',
+      channel: refData.channel,
+      date: new Date().toISOString().slice(0, 10),
+    };
+    setAffiliateReferrals((prev) => [newRef, ...prev]);
+    setAffiliates((prev) =>
+      prev.map((a, i) => (i === 0 ? { ...a, referrals: a.referrals + 1 } : a))
+    );
+    setLeads((prev) => [
+      {
+        id: `LD-${Math.floor(1050 + Math.random() * 8900)}`,
+        clientName: refData.clientName,
+        phone: 'Partner Intro',
+        email: 'partner-referral@wholdings.pk',
+        propertyTitle: refData.propertyTitle,
+        interest: 'Buying a property',
+        budget: `$${refData.dealValue.toLocaleString()}`,
+        status: 'New',
+        advisor: 'Zain Alvi',
+        source: `Affiliate: ${refData.partnerCode}`,
+        date: new Date().toISOString().slice(0, 10),
+        notes: `Warm introduction via ${refData.channel}.`,
+      },
+      ...prev,
+    ]);
+    setToast(`Referral for ${refData.clientName} registered & sent to Advisory Desk.`);
+  };
+
+  const handleRequestPayout = (amount) => {
+    if (amount <= 0) return;
+    const newPayout = {
+      id: `PAY-${Math.floor(9200 + Math.random() * 700)}`,
+      date: new Date().toISOString().slice(0, 10),
+      method: 'Bank IBFT / Wire •••• 4821',
+      amount,
+      reference: 'Affiliate Commission Withdrawal Request',
+      status: 'Pending Approval',
+    };
+    setPayoutHistory((prev) => [newPayout, ...prev]);
+    setAffiliates((prev) =>
+      prev.map((a, i) => (i === 0 ? { ...a, pendingPayout: 0 } : a))
+    );
+    setToast(`Payout request for $${amount.toLocaleString()} submitted for executive approval.`);
+  };
+
+  const handleAddProperty = (prop) => {
+    const created = { ...prop, id: Date.now() };
+    setProperties((prev) => [created, ...prev]);
+    setToast(`"${prop.title}" published to live website portfolio.`);
+  };
+
+  const handleUpdatePropertyStatus = (id, status) => {
+    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
+    setToast('Property status updated.');
+  };
+
+  const handleDeleteProperty = (id) => {
+    setProperties((prev) => prev.filter((p) => p.id !== id));
+    setToast('Listing removed from inventory.');
+  };
+
+  const handleUpdateLeadStatus = (id, status) => {
+    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
+    setToast(`Lead ${id} updated to "${status}".`);
+  };
+
+  const handleUpdateLeadAdvisor = (id, advisor) => {
+    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, advisor } : l)));
+    setToast(`Assigned ${advisor} to lead ${id}.`);
+  };
+
+  const handleUpdateAffiliateTier = (id, rate) => {
+    const tierName =
+      rate >= 5 ? 'Executive Partner' : rate >= 3.5 ? 'Premier Partner' : 'Associate Partner';
+    setAffiliates((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, commissionRate: rate, tier: tierName } : a))
+    );
+    setToast(`Partner commission updated to ${rate}% (${tierName}).`);
+  };
+
+  const handleApprovePayout = (payoutId) => {
+    setPayoutHistory((prev) =>
+      prev.map((p) => (p.id === payoutId ? { ...p, status: 'Paid' } : p))
+    );
+    setToast(`Payout ${payoutId} approved and marked Paid.`);
+  };
+
   return (
     <div className="app-shell">
+      <ScrollProgressBar />
       <div className="page-ambient" aria-hidden="true" />
+
       <Navbar
+        activePage={activePage}
+        onNavigate={navigateTo}
+        onOpenPortal={openPortal}
         onConsultation={(interest) => {
           setConsultationInterest(interest || 'Buying a property');
           setModal('consultation');
         }}
         favoriteCount={favorites.length}
-        favoritesOnly={statusTab === 'Favorites'}
+        favoritesOnly={activePage === 'home' && statusTab === 'Favorites'}
         onToggleFavoritesOnly={() => {
-          setStatusTab(statusTab === 'Favorites' ? 'All' : 'Favorites');
-          document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setActivePage('home');
+          setStatusTab((prev) => (prev === 'Favorites' ? 'All' : 'Favorites'));
+          setTimeout(() => {
+            document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
         }}
       />
+
       <main>
-        <Hero onTour={() => setModal('tour')} />
-        <Reveal className="search-wrap container" y={18}>
-          <SearchPanel filters={filters} setFilters={setFilters} onSearch={search} />
-        </Reveal>
-        <Features />
-
-        <section className="properties-section container" id="properties">
-          <Reveal className="section-heading">
-            <div>
-              <h2>Popular Properties</h2>
-              <p>Discover our handpicked premium villas, houses and penthouses worldwide</p>
-            </div>
-            <button className="button button-outline view-all" type="button" onClick={resetSearch}>
-              View All Properties <ArrowRight />
-            </button>
-          </Reveal>
-
-          {/* Category Tabs */}
-          <div className="property-tabs">
-            <button
-              className={`property-tab-btn ${statusTab === 'All' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setStatusTab('All')}
+        <AnimatePresence mode="wait">
+          {activePage === 'home' && (
+            <motion.div
+              key="page-home"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease }}
             >
-              All Properties <span className="property-tab-badge">{properties.length}</span>
-            </button>
-            <button
-              className={`property-tab-btn ${statusTab === 'For Sale' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setStatusTab('For Sale')}
-            >
-              For Sale <span className="property-tab-badge">{properties.filter(p => p.status === 'For Sale').length}</span>
-            </button>
-            <button
-              className={`property-tab-btn ${statusTab === 'For Rent' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setStatusTab('For Rent')}
-            >
-              For Rent <span className="property-tab-badge">{properties.filter(p => p.status === 'For Rent').length}</span>
-            </button>
-            {favorites.length > 0 && (
-              <button
-                className={`property-tab-btn ${statusTab === 'Favorites' ? 'active' : ''}`}
-                type="button"
-                onClick={() => setStatusTab('Favorites')}
-              >
-                Saved Properties <span className="property-tab-badge">{favorites.length}</span>
-              </button>
-            )}
-          </div>
+              <Hero onTour={() => setModal('tour')} onExplore={() => navigateTo('properties')} />
+              <Reveal className="search-wrap container" y={18}>
+                <SearchPanel filters={filters} setFilters={setFilters} onSearch={search} />
+              </Reveal>
+              <Features />
 
-          {visibleProperties.length > 0 ? (
-            <div className="property-grid">
-              <AnimatePresence mode="popLayout">
-                {visibleProperties.map((property, index) => (
-                  <PropertyCard
-                    key={property.id}
-                    property={property}
-                    index={index}
-                    favorite={favorites.includes(property.id)}
-                    onFavorite={toggleFavorite}
-                    onOpen={setSelectedProperty}
-                  />
-                ))}
-              </AnimatePresence>
-            </div>
-          ) : (
-            <motion.div className="empty-results" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Search />
-              <h3>No exact matches found</h3>
-              <p>Try switching category tabs, broadening price, or resetting search filters.</p>
-              <button className="button button-gold" type="button" onClick={resetSearch}>Reset Search</button>
+              <section className="properties-section container" id="properties">
+                <Reveal className="section-heading">
+                  <div>
+                    <h2>Popular Properties</h2>
+                    <p>Discover our handpicked mountain villas, cedar houses and chalets across Nathia Gali, Pakistan</p>
+                  </div>
+                  <button
+                    className="button button-outline view-all"
+                    type="button"
+                    onClick={() => navigateTo('properties')}
+                  >
+                    View Full Catalog <ArrowRight />
+                  </button>
+                </Reveal>
+
+                <div className="property-tabs">
+                  {[
+                    { id: 'All', label: 'All Properties', count: properties.length },
+                    {
+                      id: 'For Sale',
+                      label: 'For Sale',
+                      count: properties.filter((p) => p.status === 'For Sale').length,
+                    },
+                    {
+                      id: 'For Rent',
+                      label: 'For Rent',
+                      count: properties.filter((p) => p.status === 'For Rent').length,
+                    },
+                    ...(favorites.length > 0
+                      ? [{ id: 'Favorites', label: 'Saved Properties', count: favorites.length }]
+                      : []),
+                  ].map((tab) => (
+                    <motion.button
+                      key={tab.id}
+                      className={`property-tab-btn ${statusTab === tab.id ? 'active' : ''}`}
+                      type="button"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.96 }}
+                      onClick={() => setStatusTab(tab.id)}
+                    >
+                      {tab.label} <span className="property-tab-badge">{tab.count}</span>
+                    </motion.button>
+                  ))}
+                </div>
+
+                {visibleProperties.length > 0 ? (
+                  <div className="property-grid">
+                    <AnimatePresence mode="popLayout">
+                      {visibleProperties.map((property, index) => (
+                        <PropertyCard
+                          key={property.id}
+                          property={property}
+                          index={index}
+                          favorite={favorites.includes(property.id)}
+                          onFavorite={toggleFavorite}
+                          onOpen={setSelectedProperty}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <motion.div
+                    className="empty-results"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    <Search />
+                    <h3>No exact matches found</h3>
+                    <p>Try switching category tabs, broadening price, or resetting search filters.</p>
+                    <button className="button button-gold" type="button" onClick={resetSearch}>
+                      Reset Search
+                    </button>
+                  </motion.div>
+                )}
+              </section>
+
+              <About onLearnMore={() => setModal('about')} />
+
+              <AgentsSection />
+
+              <TestimonialsSection />
+
+              <BlogSection onReadArticle={(article) => setSelectedArticle(article)} />
+
+              <PortalShowcaseBand onOpenPortal={openPortal} />
+
+              <Reveal className="cta-wrap container" y={20}>
+                <section className="cta-section" id="contact">
+                  <motion.div
+                    className="crown-icon"
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <Crown />
+                  </motion.div>
+                  <div className="cta-copy">
+                    <h2>Your Dream Property is Just a Click Away!</h2>
+                    <p>Contact us today and take the first step towards your dream home.</p>
+                  </div>
+                  <motion.a
+                    className="button button-gold button-large"
+                    href="tel:+923146801274"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <Phone /> <span>Call Now: +92 314 6801274</span> <ArrowRight />
+                  </motion.a>
+                </section>
+              </Reveal>
             </motion.div>
           )}
-        </section>
 
-        <About onLearnMore={() => setModal('about')} />
+          {activePage === 'properties' && (
+            <motion.div
+              key="page-properties"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <PropertiesPage
+                properties={properties}
+                favorites={favorites}
+                onFavorite={toggleFavorite}
+                onOpenProperty={setSelectedProperty}
+                onConsultation={(interest) => {
+                  setConsultationInterest(interest);
+                  setModal('consultation');
+                }}
+              />
+            </motion.div>
+          )}
 
-        <AgentsSection />
+          {activePage === 'services' && (
+            <motion.div
+              key="page-services"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <ServicesPage
+                onConsultation={(interest) => {
+                  setConsultationInterest(interest);
+                  setModal('consultation');
+                }}
+              />
+            </motion.div>
+          )}
 
-        <TestimonialsSection />
+          {activePage === 'about' && (
+            <motion.div
+              key="page-about"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <AboutPage
+                onConsultation={(interest) => {
+                  setConsultationInterest(interest);
+                  setModal('consultation');
+                }}
+              />
+            </motion.div>
+          )}
 
-        <BlogSection onReadArticle={(article) => setSelectedArticle(article)} />
+          {activePage === 'contact' && (
+            <motion.div
+              key="page-contact"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <ContactPage onSubmitLead={handleRecordLead} />
+            </motion.div>
+          )}
 
-        <Reveal className="cta-wrap container" y={20}>
-          <section className="cta-section" id="contact">
-            <div className="crown-icon"><Crown /></div>
-            <div className="cta-copy">
-              <h2>Your Dream Property is Just a Click Away!</h2>
-              <p>Contact us today and take the first step towards your dream home.</p>
-            </div>
-            <a className="button button-gold button-large" href="tel:+923146801274">
-              <Phone /> <span>Call Now: +92 314 6801274</span> <ArrowRight />
-            </a>
-          </section>
-        </Reveal>
+          {(activePage === 'privacy' || activePage === 'terms') && (
+            <motion.div
+              key={`page-${activePage}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <LegalPage type={activePage} onNavigate={navigateTo} />
+            </motion.div>
+          )}
+
+          {activePage === 'portal' && (
+            <motion.div
+              key="page-portal"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <PortalWorkspace
+                initialRole={portalRole}
+                portalUser={portalUser}
+                onLogin={(user) => {
+                  setPortalUser(user);
+                  setPortalRole(user.role);
+                  setToast(`Signed in to ${user.role.toUpperCase()} Portal as ${user.name}.`);
+                }}
+                onLogout={() => {
+                  setPortalUser(null);
+                  setToast('Signed out of portal workspace.');
+                }}
+                onSwitchRole={switchPortalRole}
+                onBackToSite={() => navigateTo('home')}
+                properties={properties}
+                favorites={favorites}
+                onFavorite={toggleFavorite}
+                onOpenProperty={setSelectedProperty}
+                leads={leads}
+                appointments={appointments}
+                documents={documents}
+                affiliates={affiliates}
+                affiliateReferrals={affiliateReferrals}
+                payoutHistory={payoutHistory}
+                onBookAppointment={handleBookAppointment}
+                onCancelAppointment={handleCancelAppointment}
+                onAddReferral={handleAddReferral}
+                onRequestPayout={handleRequestPayout}
+                onAddProperty={handleAddProperty}
+                onUpdatePropertyStatus={handleUpdatePropertyStatus}
+                onDeleteProperty={handleDeleteProperty}
+                onUpdateLeadStatus={handleUpdateLeadStatus}
+                onUpdateLeadAdvisor={handleUpdateLeadAdvisor}
+                onUpdateAffiliateTier={handleUpdateAffiliateTier}
+                onApprovePayout={handleApprovePayout}
+                onToast={(msg) => setToast(msg)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       <SiteFooter
-        onConsultation={() => setModal('consultation')}
-        onSubscribeNewsletter={(email) => setToast(`Thank you! ${email} has been subscribed to market updates.`)}
+        onNavigate={navigateTo}
+        onOpenPortal={openPortal}
+        onSubscribeNewsletter={(email) =>
+          setToast(`Thank you! ${email} has been subscribed to market updates.`)
+        }
       />
 
-      <a
+      <motion.a
         className="whatsapp-float"
-        href={`https://wa.me/923146801274?text=${encodeURIComponent('Hello DreamHome, I would like to know more about your luxury properties.')}`}
+        href={`https://wa.me/923146801274?text=${encodeURIComponent(
+          'Hello W Holdings, I would like to know more about your luxury properties.'
+        )}`}
         target="_blank"
         rel="noreferrer"
-        aria-label="Chat with DreamHome on WhatsApp"
+        aria-label="Chat with W Holdings on WhatsApp"
+        initial={{ opacity: 0, scale: 0.8, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ delay: 0.8, duration: 0.45, ease }}
+        whileHover={{ scale: 1.06, y: -3 }}
+        whileTap={{ scale: 0.94 }}
       >
         <MessageCircle />
         <span>Chat with us</span>
-      </a>
+      </motion.a>
 
       <AnimatePresence>
         {selectedProperty && (
@@ -1227,19 +2079,31 @@ function App() {
             onConsultation={() => setModal('consultation')}
           />
         )}
-        {modal === 'tour' && <TourModal onClose={() => setModal(null)} />}
+        {modal === 'tour' && <TourModal properties={properties} onClose={() => setModal(null)} />}
         {modal === 'consultation' && (
           <ConsultationModal
             onClose={() => setModal(null)}
             defaultInterest={consultationInterest}
+            onRecordLead={handleRecordLead}
           />
         )}
-        {modal === 'about' && <AboutModal onClose={() => setModal(null)} />}
+        {modal === 'about' && (
+          <AboutModal
+            onClose={() => setModal(null)}
+            onOpenAboutPage={() => navigateTo('about')}
+          />
+        )}
       </AnimatePresence>
 
       <AnimatePresence>
         {toast && (
-          <motion.div className="toast" role="status" initial={{ opacity: 0, y: 18, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 12, x: '-50%' }}>
+          <motion.div
+            className="toast"
+            role="status"
+            initial={{ opacity: 0, y: 18, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 12, x: '-50%' }}
+          >
             <Check /> {toast}
           </motion.div>
         )}
