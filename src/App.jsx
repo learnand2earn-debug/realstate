@@ -9,6 +9,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   Award,
@@ -18,9 +19,11 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Compass,
   Crown,
-  DollarSign,
   Gem,
   Handshake,
   Headset,
@@ -32,20 +35,22 @@ import {
   Maximize2,
   Menu,
   MessageCircle,
+  Mountain,
   Phone,
   Play,
   Search,
   Send,
   Shield,
   ShieldCheck,
-  Sparkles,
   Star,
+  Tag,
   UserRound,
   X,
 } from 'lucide-react';
 import {
   agents,
   articles,
+  galiyatZones,
   initialAffiliateReferrals,
   initialAffiliates,
   initialAppointments,
@@ -53,6 +58,8 @@ import {
   initialLeads,
   initialPayoutHistory,
   initialProperties,
+  nathiaStandardsSteps,
+  seasonalDemandStats,
   testimonials,
 } from './data/siteData';
 import {
@@ -63,13 +70,26 @@ import {
   ServicesPage,
 } from './components/Pages';
 import { PortalWorkspace } from './components/Portals';
+import {
+  ScrollHorizontalTrack,
+  ScrollParallaxImage,
+  ScrollScaleBand,
+  ScrollStickyShowcase,
+  ScrollToTopRing,
+} from './components/ScrollMotion';
+import {
+  ConciergeChatWidget,
+  Galiyat3DMapCard,
+  Galiyat3DMapModal,
+  SideSocialRail,
+} from './components/VideoShowcase';
 
 const features = [
-  { icon: House, title: 'Trusted Agency', subtitle: '7+ Years' },
-  { icon: ShieldCheck, title: '100% Secure', subtitle: 'Transactions' },
-  { icon: Handshake, title: 'Expert Agents', subtitle: 'Professional Support' },
-  { icon: Gem, title: 'Premium Properties', subtitle: 'Best Deals' },
-  { icon: Headset, title: '24/7 Support', subtitle: 'Always Here' },
+  { icon: House, title: 'Trusted Agency', subtitle: '7+ Years in Galiyat' },
+  { icon: ShieldCheck, title: '100% GDA Verified', subtitle: 'Secure Transfers' },
+  { icon: Handshake, title: 'Local Advisors', subtitle: 'Nathia Gali Desk' },
+  { icon: Gem, title: 'Signature Estates', subtitle: 'Villas & Cottages' },
+  { icon: Headset, title: '24/7 Caretaker', subtitle: 'Always On-Ground' },
 ];
 
 const ease = [0.22, 1, 0.36, 1];
@@ -98,7 +118,7 @@ function Logo({ onClick }) {
     <motion.a
       className="logo"
       href="#home"
-      aria-label="W Holdings Real Estate home"
+      aria-label="W Holdings Galiyat Estates home"
       onClick={(e) => {
         if (onClick) {
           e.preventDefault();
@@ -110,6 +130,11 @@ function Logo({ onClick }) {
       transition={{ duration: 0.25, ease }}
     >
       <img src="/images/logo.png" alt="W Holdings" className="logo-img" />
+      <span className="logo-divider" aria-hidden="true" />
+      <span className="logo-brand-sub">
+        <strong>GALIYAT</strong>
+        <small>ESTATES</small>
+      </span>
     </motion.a>
   );
 }
@@ -124,6 +149,7 @@ function Navbar({
   activePage,
   onNavigate,
   onOpenPortal,
+  onOpen3DMap,
   onConsultation,
   favoriteCount,
   onToggleFavoritesOnly,
@@ -192,7 +218,16 @@ function Navbar({
                   navGo('properties');
                 }}
               >
-                Full Property Catalog
+                All Galiyat Properties
+              </a>
+              <a
+                href="#featured-showcase"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navGo('home', 'featured-showcase');
+                }}
+              >
+                Featured Villas & Cottages
               </a>
               <a
                 href="#properties"
@@ -201,16 +236,62 @@ function Navbar({
                   navGo('home', 'properties');
                 }}
               >
-                Featured Residences
+                Full Portfolio Grid
               </a>
+            </div>
+          </div>
+
+          <div className="nav-dropdown">
+            <a
+              href="#locations"
+              onClick={(e) => {
+                e.preventDefault();
+                close();
+                onOpen3DMap('nathia-gali');
+              }}
+            >
+              Locations <ChevronDown />
+            </a>
+            <div className="dropdown-menu">
               <a
-                href="#search"
+                href="#map-nathia"
                 onClick={(e) => {
                   e.preventDefault();
-                  navGo('home', 'search');
+                  close();
+                  onOpen3DMap('nathia-gali');
                 }}
               >
-                Quick Search
+                Nathia Gali (3D Map)
+              </a>
+              <a
+                href="#map-dunga"
+                onClick={(e) => {
+                  e.preventDefault();
+                  close();
+                  onOpen3DMap('dunga-gali');
+                }}
+              >
+                Dunga Gali (3D Map)
+              </a>
+              <a
+                href="#map-ayubia"
+                onClick={(e) => {
+                  e.preventDefault();
+                  close();
+                  onOpen3DMap('ayubia');
+                }}
+              >
+                Ayubia (3D Map)
+              </a>
+              <a
+                href="#map-changla"
+                onClick={(e) => {
+                  e.preventDefault();
+                  close();
+                  onOpen3DMap('changla-gali');
+                }}
+              >
+                Changla Gali (3D Map)
               </a>
             </div>
           </div>
@@ -223,7 +304,7 @@ function Navbar({
               navGo('services');
             }}
           >
-            Services
+            Explore Galiyat
           </a>
 
           <a
@@ -235,16 +316,6 @@ function Navbar({
             }}
           >
             About
-          </a>
-
-          <a
-            href="#blog"
-            onClick={(e) => {
-              e.preventDefault();
-              navGo('home', 'blog');
-            }}
-          >
-            Insights
           </a>
 
           <a
@@ -312,9 +383,16 @@ function Navbar({
                 Admin Portal
               </button>
             </div>
-            <a className="phone-link" href="tel:+923146801274">
-              <Phone /> +92 314 6801274
-            </a>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => {
+                close();
+                onOpen3DMap('nathia-gali');
+              }}
+            >
+              <Compass /> Explore Galiyat 3D Map
+            </button>
             <button
               className="button button-gold"
               onClick={() => {
@@ -336,13 +414,17 @@ function Navbar({
               title="Show Saved Properties"
               style={{ padding: '6px 12px', fontSize: '12px' }}
             >
-              <Heart fill="currentColor" style={{ width: '14px', height: '14px', color: '#f5c963' }} />
+              <Heart fill="currentColor" style={{ width: '14px', height: '14px', color: '#e3c17a' }} />
               <span>Saved ({favoriteCount})</span>
             </button>
           )}
-          <a className="phone-link" href="tel:+923146801274" aria-label="Call W Holdings">
-            <Phone /> <span>+92 314 6801274</span>
-          </a>
+          <button
+            className="button button-outline map-nav-pill"
+            type="button"
+            onClick={() => onOpen3DMap('nathia-gali')}
+          >
+            <Compass /> <span>3D Map</span>
+          </button>
           <button className="button button-gold consultation-button" onClick={() => onConsultation()}>
             <span>Free Consultation</span> <ArrowRight />
           </button>
@@ -375,13 +457,22 @@ function Reveal({ children, className = '', delay = 0, y = 26, scale = 0.985 }) 
   );
 }
 
-function Hero({ onTour, onExplore }) {
+function Hero({ onTour, onExplore, onScrollToExplore }) {
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const scrollBgY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
+  const scrollCopyY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const scrollCopyOpacity = useTransform(scrollYProgress, [0, 0.82], [1, 0]);
+
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 45, damping: 22 });
-  const sy = useSpring(my, { stiffness: 45, damping: 22 });
-  const imageX = useTransform(sx, [-0.5, 0.5], [-8, 8]);
-  const imageY = useTransform(sy, [-0.5, 0.5], [-5, 5]);
+  const sx = useSpring(mx, { stiffness: 42, damping: 24 });
+  const sy = useSpring(my, { stiffness: 42, damping: 24 });
+  const imageX = useTransform(sx, [-0.5, 0.5], [-10, 10]);
+  const imageY = useTransform(sy, [-0.5, 0.5], [-6, 6]);
 
   const onMouseMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -391,16 +482,17 @@ function Hero({ onTour, onExplore }) {
 
   const container = {
     hidden: {},
-    visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
+    visible: { transition: { staggerChildren: 0.11, delayChildren: 0.12 } },
   };
   const item = {
-    hidden: { opacity: 0, y: 22 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease } },
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.78, ease } },
   };
 
   return (
     <section
-      className="hero"
+      ref={heroRef}
+      className="hero hero-galiyat"
       id="home"
       onMouseMove={onMouseMove}
       onMouseLeave={() => {
@@ -410,60 +502,98 @@ function Hero({ onTour, onExplore }) {
     >
       <motion.div
         className="hero-image"
-        style={{ x: imageX, y: imageY }}
-        animate={{ scale: [1.02, 1.05, 1.02] }}
-        transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ x: imageX, y: scrollBgY }}
+        animate={{ scale: [1.03, 1.08, 1.03] }}
+        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
       />
+      <div className="hero-sunbeam" aria-hidden="true" />
       <div className="hero-shade" />
       <div className="hero-glow" />
       <div className="hero-mist hero-mist-1" aria-hidden="true" />
       <div className="hero-mist hero-mist-2" aria-hidden="true" />
+      <div className="hero-mist hero-mist-3" aria-hidden="true" />
+
       <div className="particles" aria-hidden="true">
-        {Array.from({ length: 14 }, (_, index) => (
+        {Array.from({ length: 16 }, (_, index) => (
           <span
             key={index}
             style={{
               '--i': index,
               left: `${6 + ((index * 17) % 90)}%`,
-              top: `${15 + ((index * 23) % 72)}%`,
+              top: `${14 + ((index * 23) % 72)}%`,
             }}
           />
         ))}
       </div>
+
+      <SideSocialRail />
+
       <motion.div
         className="hero-content container"
         variants={container}
         initial="hidden"
         animate="visible"
+        style={{ y: scrollCopyY, opacity: scrollCopyOpacity }}
       >
-        <motion.div className="eyebrow" variants={item}>
-          <Sparkles /> Nathia Gali • Galiyat, Pakistan
+        <motion.div className="hero-kicker-row" variants={item}>
+          <Mountain />
+          <span>Discover Luxury Above the Clouds</span>
         </motion.div>
-        <motion.h1 variants={item}>
-          <span>Find Your</span>
-          <strong>Dream Property</strong>
+
+        <motion.h1 className="hero-monument-title" variants={item}>
+          <span>GALIYAT</span>
+          <strong>ESTATES</strong>
         </motion.h1>
-        <motion.h2 variants={item}>with W Holdings Real Estate</motion.h2>
+
+        <motion.h2 className="hero-serif-subtitle" variants={item}>
+          Where Luxury Meets the Mountains
+        </motion.h2>
+
         <motion.p variants={item}>
-          Buy, Sell or Rent mountain villas, pine chalets & estates in Nathia Gali, Pakistan.
+          Discover exceptional properties, breathtaking mountain views
           <br />
-          Your trusted Galiyat real estate partner for enduring family & investment value.
+          and exclusive real estate opportunities in Pakistan&apos;s Galiyat.
         </motion.p>
+
         <motion.div className="hero-buttons" variants={item}>
           <button className="button button-gold button-large" type="button" onClick={onExplore}>
-            Explore Properties <ArrowRight />
+            <House /> Explore Properties <ArrowRight />
           </button>
           <button className="button button-outline button-large" type="button" onClick={onTour}>
             <span className="play-icon">
               <Play fill="currentColor" />
             </span>{' '}
-            Watch Video
+            Discover Galiyat
           </button>
         </motion.div>
       </motion.div>
-      <div className="scroll-hint" aria-hidden="true">
-        <span />
-      </div>
+
+      <motion.div
+        className="hero-stone-badge"
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.7, duration: 0.6, ease }}
+      >
+        <MapPin />
+        <div>
+          <strong>Nathia Gali</strong>
+          <span>Pakistan</span>
+        </div>
+      </motion.div>
+
+      <motion.button
+        type="button"
+        className="scroll-explore-cta"
+        onClick={onScrollToExplore}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.85, duration: 0.5, ease }}
+      >
+        <span className="scroll-explore-circle">
+          <ArrowDown />
+        </span>
+        <small>Scroll to Explore</small>
+      </motion.button>
     </section>
   );
 }
@@ -472,58 +602,212 @@ function SearchPanel({ filters, setFilters, onSearch }) {
   const update = (key) => (event) =>
     setFilters((current) => ({ ...current, [key]: event.target.value }));
   return (
-    <form className="search-panel" id="search" onSubmit={onSearch}>
-      <label className="search-field">
-        <House />
-        <span>
-          <small>Property Type</small>
-          <span className="select-wrap">
-            <select value={filters.type} onChange={update('type')} aria-label="Property type">
-              <option>Any Type</option>
-              <option>Villa</option>
-              <option>House</option>
-              <option>Apartment</option>
-            </select>
-            <ChevronDown />
-          </span>
-        </span>
-      </label>
+    <form className="search-panel search-panel-video" id="search" onSubmit={onSearch}>
       <label className="search-field">
         <MapPin />
-        <span>
-          <small>Location</small>
-          <span className="select-wrap">
-            <select value={filters.location} onChange={update('location')} aria-label="Property location">
-              <option value="All Cities">All Galiyat Zones</option>
-              <option value="Nathia Gali">Nathia Gali (Miranjani, Lalazar, Kalabagh)</option>
-              <option value="Mushkpuri">Mushkpuri Trail</option>
-              <option value="Dunga Gali">Dunga Gali</option>
-              <option value="Ayubia">Ayubia Road</option>
-              <option value="Changla">Changla Gali</option>
-            </select>
-            <ChevronDown />
-          </span>
+        <span className="select-wrap">
+          <select value={filters.location} onChange={update('location')} aria-label="Property location">
+            <option value="All Cities">All Locations</option>
+            <option value="Nathia Gali">Nathia Gali</option>
+            <option value="Dunga Gali">Dunga Gali</option>
+            <option value="Ayubia">Ayubia</option>
+            <option value="Changla Gali">Changla Gali</option>
+          </select>
+          <ChevronDown />
         </span>
       </label>
+
       <label className="search-field">
-        <DollarSign />
-        <span>
-          <small>Price Range</small>
-          <span className="select-wrap">
-            <select value={filters.price} onChange={update('price')} aria-label="Price range">
-              <option value="any">Any Price</option>
-              <option value="under400">Under $400k</option>
-              <option value="400to600">$400k – $600k</option>
-              <option value="over600">$600k+</option>
-            </select>
-            <ChevronDown />
-          </span>
+        <House />
+        <span className="select-wrap">
+          <select value={filters.type} onChange={update('type')} aria-label="Property type">
+            <option value="Any Type">All Properties</option>
+            <option value="Villa">Mountain Villa</option>
+            <option value="Cottage">Wooden Cottage</option>
+            <option value="House">Mountain House</option>
+            <option value="Apartment">Serviced Suite</option>
+          </select>
+          <ChevronDown />
         </span>
       </label>
+
+      <label className="search-field">
+        <Tag />
+        <span className="select-wrap">
+          <select value={filters.minPrice} onChange={update('minPrice')} aria-label="Minimum price">
+            <option value="0">Min Price</option>
+            <option value="15000000">PKR 15,000,000+</option>
+            <option value="25000000">PKR 25,000,000+</option>
+            <option value="40000000">PKR 40,000,000+</option>
+          </select>
+          <ChevronDown />
+        </span>
+      </label>
+
+      <label className="search-field">
+        <Tag />
+        <span className="select-wrap">
+          <select value={filters.maxPrice} onChange={update('maxPrice')} aria-label="Maximum price">
+            <option value="0">Max Price</option>
+            <option value="25000000">Up to PKR 25M</option>
+            <option value="45000000">Up to PKR 45M</option>
+            <option value="70000000">Up to PKR 70M</option>
+          </select>
+          <ChevronDown />
+        </span>
+      </label>
+
+      <label className="search-field">
+        <BedDouble />
+        <span className="select-wrap">
+          <select value={filters.beds} onChange={update('beds')} aria-label="Minimum bedrooms">
+            <option value="0">Bedrooms</option>
+            <option value="2">2+ Beds</option>
+            <option value="3">3+ Beds</option>
+            <option value="4">4+ Beds</option>
+            <option value="5">5+ Beds</option>
+          </select>
+          <ChevronDown />
+        </span>
+      </label>
+
       <button className="button button-gold search-button" type="submit">
         <Search /> Search Properties
       </button>
     </form>
+  );
+}
+
+function FeaturedShowcaseRow({
+  properties,
+  favorites,
+  onFavorite,
+  onOpenProperty,
+  onViewAll,
+  onOpen3DMap,
+}) {
+  const [offset, setOffset] = useState(0);
+  const saleList = properties.filter((p) => p.status === 'For Sale');
+  const pool = saleList.length >= 3 ? saleList : properties;
+  const shown = [
+    pool[offset % pool.length],
+    pool[(offset + 1) % pool.length],
+    pool[(offset + 2) % pool.length],
+  ].filter(Boolean);
+
+  return (
+    <section className="featured-showcase-section container" id="featured-showcase">
+      <div className="featured-showcase-grid">
+        <Reveal className="featured-showcase-intro" y={20}>
+          <span className="showcase-kicker">Explore Our Premium Properties</span>
+          <h2>
+            Find Your Place
+            <br />
+            Above the Ordinary
+          </h2>
+          <p>
+            Explore our handpicked selection of luxury properties in Galiyat&apos;s most beautiful locations.
+          </p>
+          <button type="button" className="button button-gold" onClick={onViewAll}>
+            View All Properties <ArrowRight />
+          </button>
+        </Reveal>
+
+        <div className="featured-cards-rail">
+          <div className="featured-cards-row">
+            <AnimatePresence mode="popLayout">
+              {shown.map((prop, idx) => {
+                const fav = favorites.includes(prop.id);
+                return (
+                  <motion.article
+                    key={`${prop.id}-${offset}`}
+                    className="video-prop-card"
+                    initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.42, delay: idx * 0.06, ease }}
+                    whileHover={{ y: -6 }}
+                  >
+                    <div
+                      className="video-prop-img"
+                      onClick={() => onOpenProperty(prop)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => e.key === 'Enter' && onOpenProperty(prop)}
+                    >
+                      <img src={prop.image} alt={prop.title} loading="lazy" />
+                      <span
+                        className={`video-status-pill ${
+                          prop.status === 'For Rent' ? 'is-rent' : 'is-sale'
+                        }`}
+                      >
+                        {prop.status}
+                      </span>
+                      <button
+                        type="button"
+                        className={`favorite-button ${fav ? 'is-favorite' : ''}`}
+                        aria-label="Toggle favorite"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onFavorite(prop);
+                        }}
+                      >
+                        <Heart fill={fav ? 'currentColor' : 'none'} stroke={fav ? 'currentColor' : '#ffffff'} />
+                      </button>
+                    </div>
+
+                    <div className="video-prop-body" onClick={() => onOpenProperty(prop)} role="button" tabIndex={0}>
+                      <span className="video-prop-loc">
+                        <MapPin /> {prop.location}
+                      </span>
+                      <h3>{prop.title}</h3>
+                      <div className="video-prop-specs">
+                        <span>
+                          <BedDouble /> {prop.beds} Beds
+                        </span>
+                        <span>
+                          <Bath /> {prop.baths} Baths
+                        </span>
+                        <span>
+                          <Maximize2 /> {prop.area}
+                        </span>
+                      </div>
+                      <div className="video-prop-bottom">
+                        <strong>{prop.priceLabel}</strong>
+                        <span className="video-prop-arrow">
+                          <ArrowRight />
+                        </span>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+
+          <div className="featured-rail-nav">
+            <button
+              type="button"
+              aria-label="Previous featured properties"
+              onClick={() => setOffset((o) => (o - 1 + pool.length) % pool.length)}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              type="button"
+              aria-label="Next featured properties"
+              onClick={() => setOffset((o) => (o + 1) % pool.length)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+
+        <Reveal className="featured-map-col" delay={0.12} y={20}>
+          <Galiyat3DMapCard onOpen3DMap={onOpen3DMap} />
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -620,7 +904,7 @@ function PropertyCard({ property, favorite, onFavorite, onOpen, index }) {
       <button className="property-info" type="button" onClick={() => onOpen(property)}>
         <h3>{property.title}</h3>
         <p>
-          <MapPin /> {property.location}
+          <MapPin /> {property.fullLocation || property.location}
         </p>
         <div className="property-specs">
           <span>
@@ -671,15 +955,19 @@ function About({ onLearnMore }) {
       <div className="about-ambient" />
       <div className="about-grid container">
         <Reveal className="about-visual">
-          <img src="/images/about-city.jpg" alt="Nathia Gali pine mountain valley and chalets in Pakistan" loading="lazy" />
+          <ScrollParallaxImage
+            src="/images/about-city.jpg"
+            alt="Nathia Gali pine mountain valley and chalets in Pakistan"
+            intensity={28}
+          />
         </Reveal>
         <Reveal className="about-copy" delay={0.1}>
-          <span className="section-kicker">About W Holdings</span>
+          <span className="section-kicker">About Galiyat Estates</span>
           <h2>
             Nathia Gali Estates, <span>Crafted for Generations</span>
           </h2>
           <p>
-            W Holdings Real Estate specializes in GDA-verified mountain villas, cedar chalets, and holiday residences across Nathia Gali and the Galiyat belt of Pakistan. With on-ground teams and transparent transfer handling, owning in the hills is effortless.
+            W Holdings • Galiyat Estates specializes in GDA-verified mountain villas, cedar cottages, and holiday residences across Nathia Gali, Dunga Gali, Ayubia, and Changla Gali. With on-ground teams and transparent transfer handling, owning in the hills is effortless.
           </p>
           <button className="button button-gold" type="button" onClick={onLearnMore}>
             Learn More <ArrowRight />
@@ -712,8 +1000,8 @@ function AgentsSection() {
     <section className="agents-section container" id="agents">
       <Reveal className="section-heading">
         <div>
-          <h2>Meet Our Expert Advisors</h2>
-          <p>Dedicated real estate specialists committed to your lifestyle and portfolio goals</p>
+          <h2>Meet Our Galiyat Advisors</h2>
+          <p>Dedicated on-ground real estate specialists committed to your lifestyle and portfolio goals</p>
         </div>
       </Reveal>
       <div className="agents-grid">
@@ -737,7 +1025,7 @@ function AgentsSection() {
                 <a
                   className="button button-gold"
                   href={`https://wa.me/923146801274?text=${encodeURIComponent(
-                    `Hello ${agent.name}, I am contacting you through W Holdings Real Estate to inquire about properties.`
+                    `Hello ${agent.name}, I am contacting you through W Holdings Galiyat Estates to inquire about properties.`
                   )}`}
                   target="_blank"
                   rel="noreferrer"
@@ -761,8 +1049,8 @@ function TestimonialsSection() {
     <section className="testimonials-section container" id="testimonials">
       <Reveal className="section-heading">
         <div>
-          <h2>Client Stories & Trust</h2>
-          <p>Hear from homeowners and investors who discovered their residence with W Holdings</p>
+          <h2>Client Stories &amp; Trust</h2>
+          <p>Hear from homeowners and investors who acquired their mountain sanctuary with W Holdings</p>
         </div>
       </Reveal>
       <div className="testimonials-grid">
@@ -779,7 +1067,7 @@ function TestimonialsSection() {
                     <Star key={i} fill="currentColor" />
                   ))}
                 </div>
-                <p className="testimonial-quote">"{item.quote}"</p>
+                <p className="testimonial-quote">&ldquo;{item.quote}&rdquo;</p>
               </div>
               <div className="testimonial-author">
                 <div>
@@ -801,8 +1089,8 @@ function BlogSection({ onReadArticle }) {
     <section className="blog-section container" id="blog">
       <Reveal className="section-heading">
         <div>
-          <h2>Market Insights & Trends</h2>
-          <p>In-depth analysis, investment advisory, and architectural intelligence</p>
+          <h2>Galiyat Market Insights</h2>
+          <p>In-depth analysis, holiday yield advisory, and mountain architectural intelligence</p>
         </div>
       </Reveal>
       <div className="blog-grid">
@@ -851,7 +1139,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       icon: KeyRound,
       tag: 'Buyers & Investors',
       title: 'Client Private Desk',
-      desc: 'Track acquisition milestones, manage your saved shortlist, schedule private viewings, and review escrow documents.',
+      desc: 'Track acquisition milestones, manage your saved shortlist, schedule private viewings, and review GDA legal documents.',
       cta: 'Enter Client Portal',
     },
     {
@@ -859,7 +1147,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       icon: Handshake,
       tag: 'Referral Partners',
       title: 'Affiliate Partner Network',
-      desc: 'Generate tracked referral URLs, introduce high-net-worth buyers, monitor commissions, and request wire payouts.',
+      desc: 'Generate tracked referral URLs, introduce buyers across Pakistan, monitor PKR commissions, and request IBFT payouts.',
       cta: 'Enter Affiliate Portal',
     },
     {
@@ -867,7 +1155,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       icon: Shield,
       tag: 'Leadership & Brokers',
       title: 'Executive Admin Suite',
-      desc: 'Publish and manage property listings, oversee incoming client leads CRM, and approve affiliate commission payouts.',
+      desc: 'Publish and manage Galiyat property listings, oversee incoming client leads CRM, and approve affiliate commission payouts.',
       cta: 'Enter Admin Portal',
     },
   ];
@@ -914,7 +1202,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
   );
 }
 
-function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
+function SiteFooter({ onNavigate, onOpenPortal, onOpen3DMap, onSubscribeNewsletter }) {
   const [email, setEmail] = useState('');
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -929,7 +1217,7 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
         <div className="footer-brand">
           <Logo onClick={() => onNavigate('home')} />
           <p>
-            W Holdings Real Estate connects families and investors with GDA-verified mountain villas, pine chalets, and holiday residences across Nathia Gali & Galiyat, Pakistan.
+            W Holdings • Galiyat Estates connects families and investors with GDA-verified mountain villas, wooden cottages, and residences across Nathia Gali, Dunga Gali, Ayubia &amp; Changla Gali, Pakistan.
           </p>
           <div className="footer-socials">
             <a
@@ -964,8 +1252,13 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
               </a>
             </li>
             <li>
+              <a href="#3d-map" onClick={(e) => { e.preventDefault(); onOpen3DMap('nathia-gali'); }}>
+                Interactive 3D Galiyat Map
+              </a>
+            </li>
+            <li>
               <a href="#services" onClick={(e) => { e.preventDefault(); onNavigate('services'); }}>
-                Advisory & Services
+                Advisory &amp; Services
               </a>
             </li>
             <li>
@@ -973,16 +1266,11 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
                 About W Holdings
               </a>
             </li>
-            <li>
-              <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}>
-                Contact & Offices
-              </a>
-            </li>
           </ul>
         </div>
 
         <div className="footer-column">
-          <h4>Portals & Access</h4>
+          <h4>Portals &amp; Access</h4>
           <ul>
             <li>
               <a href="#client-portal" onClick={(e) => { e.preventDefault(); onOpenPortal('client'); }}>
@@ -1000,8 +1288,8 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
               </a>
             </li>
             <li>
-              <a href="#agents" onClick={(e) => { e.preventDefault(); onNavigate('home', 'agents'); }}>
-                Senior Advisors
+              <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}>
+                Contact &amp; Offices
               </a>
             </li>
             <li>
@@ -1014,7 +1302,7 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
 
         <div className="footer-column footer-newsletter">
           <h4>Stay Informed</h4>
-          <p>Subscribe for exclusive off-market listings, private viewings, and market updates.</p>
+          <p>Subscribe for exclusive off-market Galiyat listings, site viewings, and market updates.</p>
           <form className="newsletter-form" onSubmit={handleSubscribe}>
             <input
               type="email"
@@ -1039,7 +1327,7 @@ function SiteFooter({ onNavigate, onOpenPortal, onSubscribeNewsletter }) {
       </div>
 
       <div className="footer-bottom container">
-        <p>© {new Date().getFullYear()} W Holdings Real Estate. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} W Holdings • Galiyat Estates. All rights reserved.</p>
         <div className="footer-bottom-links">
           <a href="#privacy" onClick={(e) => { e.preventDefault(); onNavigate('privacy'); }}>
             Privacy Policy
@@ -1101,7 +1389,7 @@ function Modal({ children, onClose, className = '', label }) {
 
 function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour }) {
   const whatsappText = encodeURIComponent(
-    `Hello W Holdings, I am interested in ${property.title} in ${property.location} (${property.priceLabel}). Please share more details and arrange a viewing.`
+    `Hello W Holdings Galiyat Estates, I am interested in ${property.title} in ${property.location} (${property.priceLabel}). Please share more details and arrange a viewing.`
   );
   return (
     <Modal onClose={onClose} className="property-modal" label={`${property.title} details`}>
@@ -1109,10 +1397,10 @@ function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour
         <img src={property.image} alt={property.title} />
       </div>
       <div className="modal-property-content">
-        <span className="section-kicker">Premium Property • {property.status}</span>
+        <span className="section-kicker">GDA Verified Estate • {property.status}</span>
         <h2>{property.title}</h2>
         <p className="modal-location">
-          <MapPin /> {property.location}
+          <MapPin /> {property.fullLocation || property.location}
         </p>
         <strong className="modal-price">{property.priceLabel}</strong>
         <div className="modal-specs">
@@ -1129,12 +1417,12 @@ function PropertyModal({ property, onClose, favorite, onFavorite, onScheduleTour
         <p>{property.description}</p>
         <div className="amenities">
           {[
-            'Premium finishing',
-            'Private parking',
-            'Landscaped exterior',
-            '24/7 security',
-            'Smart Automation',
-            'Swimming Pool',
+            'Deodar cedar finish',
+            'Central hearth heating',
+            'Snow-grade slate roof',
+            '24/7 caretaker security',
+            'Double-glazed thermal glass',
+            'Hybrid solar backup',
           ].map((amenity) => (
             <span key={amenity}>
               <Check /> {amenity}
@@ -1174,7 +1462,7 @@ function TourModal({ properties, onClose }) {
     if (!playing || properties.length === 0) return;
     const interval = setInterval(
       () => setSlide((current) => (current + 1) % properties.length),
-      3000
+      3200
     );
     return () => clearInterval(interval);
   }, [playing, properties.length]);
@@ -1183,14 +1471,14 @@ function TourModal({ properties, onClose }) {
   if (!currentProp) return null;
 
   return (
-    <Modal onClose={onClose} className="tour-modal" label="W Holdings cinematic property tour">
+    <Modal onClose={onClose} className="tour-modal" label="W Holdings Galiyat cinematic tour">
       <div className="tour-screen">
         <AnimatePresence mode="wait">
           <motion.img
             key={currentProp.id}
             src={currentProp.image}
             alt={currentProp.title}
-            initial={{ opacity: 0, scale: 1.06 }}
+            initial={{ opacity: 0, scale: 1.07 }}
             animate={{ opacity: 1, scale: playing ? 1.02 : 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
@@ -1199,11 +1487,11 @@ function TourModal({ properties, onClose }) {
         <div className="tour-overlay" />
         <div className="tour-mist" aria-hidden="true" />
         <div className="tour-caption">
-          <span>W Holdings • Nathia Gali, Pakistan</span>
+          <span>Galiyat Estates • Nathia Gali, Pakistan</span>
           <h2>{currentProp.title}</h2>
           <p>
-            <MapPin /> {currentProp.location} •{' '}
-            <strong style={{ color: '#ffe18b' }}>{currentProp.priceLabel}</strong>
+            <MapPin /> {currentProp.fullLocation || currentProp.location} •{' '}
+            <strong style={{ color: '#f3d997' }}>{currentProp.priceLabel}</strong>
           </p>
         </div>
         <button
@@ -1272,8 +1560,8 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onR
       });
     }
     const text = encodeURIComponent(
-      `Hello W Holdings, I would like a consultation.\n\nName: ${form.name}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nMessage: ${
-        form.message || 'Please contact me to discuss my property requirements.'
+      `Hello W Holdings Galiyat Estates, I would like a consultation.\n\nName: ${form.name}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nMessage: ${
+        form.message || 'Please contact me to discuss my Galiyat property requirements.'
       }`
     );
     window.open(`https://wa.me/923146801274?text=${text}`, '_blank', 'noopener,noreferrer');
@@ -1286,10 +1574,10 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onR
         <span className="consultation-icon">
           <MessageCircle />
         </span>
-        <span className="section-kicker">Private Advisory</span>
+        <span className="section-kicker">Nathia Gali Private Desk</span>
         <h2>Get Free Consultation</h2>
         <p>
-          Tell us what you are looking for. Your inquiry is logged with our desk and opens securely in WhatsApp.
+          Tell us what you are looking for. Your inquiry is logged with our advisory desk and opens securely in WhatsApp.
         </p>
       </div>
       <form onSubmit={submit} className="consultation-form">
@@ -1316,7 +1604,7 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onR
               minLength="7"
               value={form.phone}
               onChange={update('phone')}
-              placeholder="Your phone number"
+              placeholder="+92 300 0000000"
             />
           </div>
         </label>
@@ -1342,7 +1630,7 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onR
             <textarea
               value={form.message}
               onChange={update('message')}
-              placeholder="Tell us about your requirements or budget"
+              placeholder="Preferred zone (Nathia Gali, Dunga Gali, Ayubia) or PKR budget"
               rows="3"
             />
           </div>
@@ -1360,31 +1648,31 @@ function ConsultationModal({ onClose, defaultInterest = 'Buying a property', onR
 
 function AboutModal({ onClose, onOpenAboutPage }) {
   return (
-    <Modal onClose={onClose} className="about-modal" label="About W Holdings Real Estate">
-      <span className="section-kicker">Our Story</span>
+    <Modal onClose={onClose} className="about-modal" label="About W Holdings Galiyat Estates">
+      <span className="section-kicker">Our Heritage</span>
       <h2>
-        Building Better Lives,
+        Where Luxury Meets
         <br />
-        <span>One Home at a Time</span>
+        <span>the Mountains</span>
       </h2>
       <p>
-        W Holdings Real Estate helps buyers, sellers and investors make confident property decisions. Our approach combines global reach, curated trophy listings, and discreet personal advisory at every step.
+        W Holdings • Galiyat Estates helps domestic and overseas Pakistani buyers make confident real estate decisions across Nathia Gali, Dunga Gali, Ayubia, and Changla Gali with complete GDA title transparency.
       </p>
       <div className="about-values">
         <div>
           <ShieldCheck />
-          <h3>Trusted Guidance</h3>
-          <p>Clear advice and secure transactions from first viewing to final legal handover.</p>
+          <h3>GDA Verified</h3>
+          <p>Clear revenue Fard audits and verified GDA building approvals before every showing.</p>
         </div>
         <div>
           <Handshake />
-          <h3>People First</h3>
-          <p>Dedicated luxury experts who shape every search around your lifestyle and investment goals.</p>
+          <h3>On-Ground Care</h3>
+          <p>Dedicated Nathia Gali advisors and caretakers supporting your estate year-round.</p>
         </div>
         <div>
           <Gem />
-          <h3>Premium Selection</h3>
-          <p>Only handpicked residences and villas chosen for lasting architectural and monetary value.</p>
+          <h3>Alpine Craft</h3>
+          <p>Only handpicked mountain villas and cottages engineered for 4-season comfort.</p>
         </div>
       </div>
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -1396,7 +1684,7 @@ function AboutModal({ onClose, onOpenAboutPage }) {
             onOpenAboutPage();
           }}
         >
-          View Global Offices & Heritage <ArrowRight />
+          View Pakistan Offices &amp; Heritage <ArrowRight />
         </button>
         <a className="button button-outline" href="tel:+923146801274">
           <Phone /> Talk to Leadership
@@ -1432,7 +1720,7 @@ function ArticleModal({ article, onClose, onConsultation }) {
           style={{
             display: 'flex',
             gap: '14px',
-            color: '#94a3b8',
+            color: '#9db4aa',
             fontSize: '12px',
             marginBottom: '16px',
           }}
@@ -1446,11 +1734,11 @@ function ArticleModal({ article, onClose, onConsultation }) {
             {article.readTime}
           </span>
         </div>
-        <p style={{ color: '#cbd5e1', lineHeight: '1.7', fontSize: '14px', marginBottom: '16px' }}>
+        <p style={{ color: '#d7e3dd', lineHeight: '1.7', fontSize: '14px', marginBottom: '16px' }}>
           {article.snippet}
         </p>
-        <p style={{ color: '#cbd5e1', lineHeight: '1.7', fontSize: '14px', marginBottom: '24px' }}>
-          Our Galiyat market desk indicates that verified mountain villas and holiday chalets in Nathia Gali remain among the strongest performing residential assets in Northern Pakistan. W Holdings provides full legal, GDA NOC, and engineering advisory for domestic and overseas families.
+        <p style={{ color: '#d7e3dd', lineHeight: '1.7', fontSize: '14px', marginBottom: '24px' }}>
+          Our Galiyat market desk indicates that verified mountain villas and wooden cottages in Nathia Gali, Dunga Gali, and Ayubia remain among the strongest performing residential assets in Northern Pakistan. W Holdings provides full legal, GDA NOC, and engineering advisory for domestic and overseas families.
         </p>
         <button
           className="button button-gold"
@@ -1470,35 +1758,38 @@ function ArticleModal({ article, onClose, onConsultation }) {
 function App() {
   const [activePage, setActivePage] = useState('home');
   const [portalRole, setPortalRole] = useState('client');
-  const [portalUser, setPortalUser] = usePersistedState('wholdings_portal_user_v2', null);
+  const [portalUser, setPortalUser] = usePersistedState('wholdings_portal_user_v3', null);
 
-  const [properties, setProperties] = usePersistedState('wholdings_properties_v2', initialProperties);
-  const [favorites, setFavorites] = usePersistedState('wholdings_favorites_v2', []);
-  const [leads, setLeads] = usePersistedState('wholdings_leads_v2', initialLeads);
+  const [properties, setProperties] = usePersistedState('wholdings_properties_v3', initialProperties);
+  const [favorites, setFavorites] = usePersistedState('wholdings_favorites_v3', []);
+  const [leads, setLeads] = usePersistedState('wholdings_leads_v3', initialLeads);
   const [appointments, setAppointments] = usePersistedState(
-    'wholdings_appointments_v2',
+    'wholdings_appointments_v3',
     initialAppointments
   );
   const [documents] = useState(initialClientDocuments);
-  const [affiliates, setAffiliates] = usePersistedState('wholdings_affiliates_v2', initialAffiliates);
+  const [affiliates, setAffiliates] = usePersistedState('wholdings_affiliates_v3', initialAffiliates);
   const [affiliateReferrals, setAffiliateReferrals] = usePersistedState(
-    'wholdings_affiliate_referrals_v2',
+    'wholdings_affiliate_referrals_v3',
     initialAffiliateReferrals
   );
   const [payoutHistory, setPayoutHistory] = usePersistedState(
-    'wholdings_payout_history_v2',
+    'wholdings_payout_history_v3',
     initialPayoutHistory
   );
 
   const [filters, setFilters] = useState({
     type: 'Any Type',
     location: 'All Cities',
-    price: 'any',
+    minPrice: '0',
+    maxPrice: '0',
+    beds: '0',
   });
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [statusTab, setStatusTab] = useState('All');
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const [map3DPin, setMap3DPin] = useState(null);
   const [modal, setModal] = useState(null);
   const [consultationInterest, setConsultationInterest] = useState('Buying a property');
   const [toast, setToast] = useState('');
@@ -1563,16 +1854,21 @@ function App() {
     if (appliedFilters.type !== 'Any Type' && property.type !== appliedFilters.type) return false;
     if (
       appliedFilters.location !== 'All Cities' &&
-      !property.location.toLowerCase().includes(appliedFilters.location.toLowerCase())
-    )
+      !`${property.location} ${property.fullLocation || ''}`
+        .toLowerCase()
+        .includes(appliedFilters.location.toLowerCase())
+    ) {
       return false;
-    if (appliedFilters.price === 'under400' && property.price >= 400000) return false;
-    if (
-      appliedFilters.price === '400to600' &&
-      (property.price < 400000 || property.price > 600000)
-    )
+    }
+    if (Number(appliedFilters.minPrice) > 0 && property.price < Number(appliedFilters.minPrice)) {
       return false;
-    if (appliedFilters.price === 'over600' && property.price < 600000) return false;
+    }
+    if (Number(appliedFilters.maxPrice) > 0 && property.price > Number(appliedFilters.maxPrice)) {
+      return false;
+    }
+    if (Number(appliedFilters.beds) > 0 && property.beds < Number(appliedFilters.beds)) {
+      return false;
+    }
     return true;
   });
 
@@ -1589,7 +1885,7 @@ function App() {
   };
 
   const resetSearch = () => {
-    const reset = { type: 'Any Type', location: 'All Cities', price: 'any' };
+    const reset = { type: 'Any Type', location: 'All Cities', minPrice: '0', maxPrice: '0', beds: '0' };
     setFilters(reset);
     setAppliedFilters(reset);
     setStatusTab('All');
@@ -1601,14 +1897,13 @@ function App() {
     setModal('consultation');
   };
 
-  // Connected Portal Handlers
   const handleRecordLead = (payload) => {
     const newLead = {
       id: `LD-${Math.floor(1050 + Math.random() * 8900)}`,
       clientName: payload.clientName,
       phone: payload.phone || '+92 314 6801274',
       email: payload.email || 'client@inquiry',
-      propertyTitle: payload.propertyTitle || 'General Portfolio',
+      propertyTitle: payload.propertyTitle || 'General Galiyat Portfolio',
       interest: payload.interest || 'Buying a property',
       budget: payload.budget || 'Upon Request',
       status: 'New',
@@ -1684,7 +1979,7 @@ function App() {
         email: 'partner-referral@wholdings.pk',
         propertyTitle: refData.propertyTitle,
         interest: 'Buying a property',
-        budget: `$${refData.dealValue.toLocaleString()}`,
+        budget: `PKR ${refData.dealValue.toLocaleString()}`,
         status: 'New',
         advisor: 'Zain Alvi',
         source: `Affiliate: ${refData.partnerCode}`,
@@ -1710,7 +2005,7 @@ function App() {
     setAffiliates((prev) =>
       prev.map((a, i) => (i === 0 ? { ...a, pendingPayout: 0 } : a))
     );
-    setToast(`Payout request for $${amount.toLocaleString()} submitted for executive approval.`);
+    setToast(`Payout request for PKR ${amount.toLocaleString()} submitted for executive approval.`);
   };
 
   const handleAddProperty = (prop) => {
@@ -1764,6 +2059,7 @@ function App() {
         activePage={activePage}
         onNavigate={navigateTo}
         onOpenPortal={openPortal}
+        onOpen3DMap={(pinId) => setMap3DPin(pinId || 'nathia-gali')}
         onConsultation={(interest) => {
           setConsultationInterest(interest || 'Buying a property');
           setModal('consultation');
@@ -1789,17 +2085,45 @@ function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3, ease }}
             >
-              <Hero onTour={() => setModal('tour')} onExplore={() => navigateTo('properties')} />
+              <Hero
+                onTour={() => setModal('tour')}
+                onExplore={() => navigateTo('properties')}
+                onScrollToExplore={() =>
+                  document.getElementById('featured-showcase')?.scrollIntoView({ behavior: 'smooth' })
+                }
+              />
+
               <Reveal className="search-wrap container" y={18}>
                 <SearchPanel filters={filters} setFilters={setFilters} onSearch={search} />
               </Reveal>
+
+              <FeaturedShowcaseRow
+                properties={properties}
+                favorites={favorites}
+                onFavorite={toggleFavorite}
+                onOpenProperty={setSelectedProperty}
+                onViewAll={() => navigateTo('properties')}
+                onOpen3DMap={(pinId) => setMap3DPin(pinId || 'nathia-gali')}
+              />
+
               <Features />
+
+              <ScrollHorizontalTrack
+                items={galiyatZones}
+                onSelect={(zone) => {
+                  const next = { ...filters, location: zone.filterKey };
+                  setFilters(next);
+                  setAppliedFilters(next);
+                  setStatusTab('All');
+                  document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              />
 
               <section className="properties-section container" id="properties">
                 <Reveal className="section-heading">
                   <div>
-                    <h2>Popular Properties</h2>
-                    <p>Discover our handpicked mountain villas, cedar houses and chalets across Nathia Gali, Pakistan</p>
+                    <h2>Complete Galiyat Portfolio</h2>
+                    <p>Handpicked mountain villas, wooden cottages, and residences across Nathia Gali, Dunga Gali &amp; Ayubia</p>
                   </div>
                   <button
                     className="button button-outline view-all"
@@ -1863,7 +2187,7 @@ function App() {
                   >
                     <Search />
                     <h3>No exact matches found</h3>
-                    <p>Try switching category tabs, broadening price, or resetting search filters.</p>
+                    <p>Try switching category tabs, broadening PKR price, or resetting search filters.</p>
                     <button className="button button-gold" type="button" onClick={resetSearch}>
                       Reset Search
                     </button>
@@ -1872,6 +2196,25 @@ function App() {
               </section>
 
               <About onLearnMore={() => setModal('about')} />
+
+              <ScrollStickyShowcase
+                kicker="The Galiyat Standard"
+                title="Built for Alpine Elegance & Verified Ownership"
+                subtitle="Scroll through how W Holdings inspects, engineers, and safeguards every Nathia Gali estate."
+                steps={nathiaStandardsSteps}
+                image="/images/luxury-villa.jpg"
+                imageAlt="Nathia Gali architectural mountain estate"
+                onAction={() => navigateTo('services')}
+                actionLabel="Explore Engineering & Advisory"
+              />
+
+              <ScrollScaleBand
+                image="/images/dream-villa.jpg"
+                kicker="Four-Season Value"
+                title="Year-Round Galiyat Demand & Holiday Yields"
+                description="From cool 22°C pine summers to snowfall hearth retreats in January, Galiyat residences maintain resilient occupancy across every quarter."
+                stats={seasonalDemandStats}
+              />
 
               <AgentsSection />
 
@@ -1891,8 +2234,8 @@ function App() {
                     <Crown />
                   </motion.div>
                   <div className="cta-copy">
-                    <h2>Your Dream Property is Just a Click Away!</h2>
-                    <p>Contact us today and take the first step towards your dream home.</p>
+                    <h2>Your Mountain Sanctuary Is One Call Away</h2>
+                    <p>Speak with our Nathia Gali hill office today for private viewings &amp; GDA-verified dossiers.</p>
                   </div>
                   <motion.a
                     className="button button-gold button-large"
@@ -2039,15 +2382,27 @@ function App() {
       <SiteFooter
         onNavigate={navigateTo}
         onOpenPortal={openPortal}
+        onOpen3DMap={(pinId) => setMap3DPin(pinId || 'nathia-gali')}
         onSubscribeNewsletter={(email) =>
           setToast(`Thank you! ${email} has been subscribed to market updates.`)
         }
       />
 
+      <ScrollToTopRing />
+
+      <ConciergeChatWidget
+        properties={properties}
+        onOpenProperty={setSelectedProperty}
+        onOpenConsultation={(interest) => {
+          setConsultationInterest(interest);
+          setModal('consultation');
+        }}
+      />
+
       <motion.a
         className="whatsapp-float"
         href={`https://wa.me/923146801274?text=${encodeURIComponent(
-          'Hello W Holdings, I would like to know more about your luxury properties.'
+          'Hello W Holdings Galiyat Estates, I would like to know more about your properties.'
         )}`}
         target="_blank"
         rel="noreferrer"
@@ -2059,10 +2414,28 @@ function App() {
         whileTap={{ scale: 0.94 }}
       >
         <MessageCircle />
-        <span>Chat with us</span>
+        <span>WhatsApp</span>
       </motion.a>
 
       <AnimatePresence>
+        {map3DPin && (
+          <Galiyat3DMapModal
+            initialPinId={map3DPin}
+            properties={properties}
+            onClose={() => setMap3DPin(null)}
+            onOpenProperty={setSelectedProperty}
+            onFilterZone={(zoneName) => {
+              const next = { ...filters, location: zoneName };
+              setFilters(next);
+              setAppliedFilters(next);
+              setStatusTab('All');
+              setActivePage('home');
+              setTimeout(() => {
+                document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 120);
+            }}
+          />
+        )}
         {selectedProperty && (
           <PropertyModal
             property={selectedProperty}

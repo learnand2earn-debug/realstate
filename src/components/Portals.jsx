@@ -40,12 +40,12 @@ import { imageLibraryOptions } from '../data/siteData';
 const ease = [0.22, 1, 0.36, 1];
 
 const monthlyAffiliateMetrics = [
-  { month: 'Jul', earnings: 4800, referrals: 3 },
-  { month: 'Aug', earnings: 8200, referrals: 5 },
-  { month: 'Sep', earnings: 6900, referrals: 4 },
-  { month: 'Oct', earnings: 15750, referrals: 7 },
-  { month: 'Nov', earnings: 11200, referrals: 6 },
-  { month: 'Dec', earnings: 12600, referrals: 8 },
+  { month: 'Jul', earnings: 450000, referrals: 3 },
+  { month: 'Aug', earnings: 820000, referrals: 5 },
+  { month: 'Sep', earnings: 690000, referrals: 4 },
+  { month: 'Oct', earnings: 1575000, referrals: 7 },
+  { month: 'Nov', earnings: 1120000, referrals: 6 },
+  { month: 'Dec', earnings: 1260000, referrals: 8 },
 ];
 
 function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
@@ -730,7 +730,7 @@ function ClientPortal({
                 <span>25-Year Fixed Estimate (5.4% APR)</span>
               </div>
               <div className="estimator-big-num">
-                ${monthlyEst.toLocaleString()}
+                PKR {monthlyEst.toLocaleString()}
                 <small>/mo</small>
               </div>
               <div className="estimator-breakdown">
@@ -741,7 +741,7 @@ function ClientPortal({
                 <div>
                   <span>Required Down Payment</span>
                   <strong>
-                    ${Math.round((selectedCalcProp?.price || 0) * (downPct / 100)).toLocaleString()}
+                    PKR {Math.round((selectedCalcProp?.price || 0) * (downPct / 100)).toLocaleString()}
                   </strong>
                 </div>
               </div>
@@ -843,12 +843,12 @@ function AffiliatePortal({
           <div className="portal-kpi-grid">
             <div className="portal-kpi-card">
               <span>Total Earned</span>
-              <strong>${totalEarned.toLocaleString()}</strong>
+              <strong>PKR {(totalEarned / 1000000).toFixed(2)}M</strong>
               <small>Verified closed commissions</small>
             </div>
             <div className="portal-kpi-card">
               <span>Available / Pending</span>
-              <strong>${pendingBalance.toLocaleString()}</strong>
+              <strong>PKR {(pendingBalance / 1000000).toFixed(2)}M</strong>
               <small>Escrow release eligible</small>
             </div>
             <div className="portal-kpi-card">
@@ -865,7 +865,7 @@ function AffiliatePortal({
 
           <div className="portal-panel">
             <div className="portal-panel-head">
-              <h3>6-Month Commission Earnings (USD)</h3>
+              <h3>6-Month Commission Earnings (PKR)</h3>
               <span className="status-pill status-confirmed">
                 <TrendingUp style={{ width: '13px', height: '13px' }} /> Active Partner
               </span>
@@ -875,7 +875,7 @@ function AffiliatePortal({
                 const heightPct = Math.max(12, Math.round((m.earnings / maxChartEarning) * 100));
                 return (
                   <div key={m.month} className="chart-col">
-                    <span className="chart-value">${(m.earnings / 1000).toFixed(1)}k</span>
+                    <span className="chart-value">{(m.earnings / 1000000).toFixed(2)}M</span>
                     <div className="chart-bar-track">
                       <motion.div
                         className="chart-bar-fill"
@@ -917,9 +917,9 @@ function AffiliatePortal({
                         <small>{ref.channel}</small>
                       </td>
                       <td>{ref.propertyTitle}</td>
-                      <td>${ref.dealValue.toLocaleString()}</td>
+                      <td>PKR {ref.dealValue.toLocaleString()}</td>
                       <td style={{ color: 'var(--gold)', fontWeight: 600 }}>
-                        ${ref.commission.toLocaleString()}
+                        PKR {ref.commission.toLocaleString()}
                       </td>
                       <td>
                         <span
@@ -990,7 +990,7 @@ function AffiliatePortal({
                       <span>
                         {prop.location} • {prop.priceLabel} • Est. Commission:{' '}
                         <em style={{ color: 'var(--gold)', fontStyle: 'normal' }}>
-                          ${estComm.toLocaleString()}
+                          PKR {estComm.toLocaleString()}
                         </em>
                       </span>
                     </div>
@@ -1080,7 +1080,7 @@ function AffiliatePortal({
                           <small>{r.date}</small>
                         </td>
                         <td>{r.propertyTitle}</td>
-                        <td style={{ color: 'var(--gold)' }}>${r.commission.toLocaleString()}</td>
+                        <td style={{ color: 'var(--gold)' }}>PKR {r.commission.toLocaleString()}</td>
                         <td>
                           <span className="status-pill status-progress">{r.stage}</span>
                         </td>
@@ -1107,7 +1107,7 @@ function AffiliatePortal({
               disabled={pendingBalance <= 0}
               onClick={() => onRequestPayout(pendingBalance)}
             >
-              <ArrowUpRight /> Request Payout (${pendingBalance.toLocaleString()})
+              <ArrowUpRight /> Request Payout (PKR {pendingBalance.toLocaleString()})
             </button>
           </div>
 
@@ -1134,7 +1134,7 @@ function AffiliatePortal({
                       <td>{p.date}</td>
                       <td>{p.method}</td>
                       <td>{p.reference}</td>
-                      <td style={{ fontWeight: 700 }}>${p.amount.toLocaleString()}</td>
+                      <td style={{ fontWeight: 700 }}>PKR {p.amount.toLocaleString()}</td>
                       <td>
                         <span
                           className={`status-pill ${
@@ -1180,7 +1180,7 @@ function AdminPortal({
   const [newProp, setNewProp] = useState({
     title: '',
     location: '',
-    price: '540000',
+    price: '38000000',
     status: 'For Sale',
     type: 'Villa',
     beds: '4',
@@ -1219,8 +1219,8 @@ function AdminPortal({
     const numericPrice = Math.max(500, Number(newProp.price) || 0);
     const priceLabel =
       newProp.status === 'For Rent'
-        ? `$${numericPrice.toLocaleString()}/mo`
-        : `$${numericPrice.toLocaleString()}`;
+        ? `PKR ${numericPrice.toLocaleString()}/mo`
+        : `PKR ${numericPrice.toLocaleString()}`;
     onAddProperty({
       title: newProp.title.trim(),
       location: newProp.location.trim(),
@@ -1287,7 +1287,7 @@ function AdminPortal({
           <div className="portal-kpi-grid">
             <div className="portal-kpi-card">
               <span>Active Sale Portfolio</span>
-              <strong>${(totalPortfolioValue / 1000000).toFixed(2)}M</strong>
+              <strong>PKR {(totalPortfolioValue / 1000000).toFixed(1)}M</strong>
               <small>{properties.length} total listings live</small>
             </div>
             <div className="portal-kpi-card">
@@ -1410,7 +1410,7 @@ function AdminPortal({
                 </div>
                 <div className="form-three-col">
                   <label>
-                    <span>Price (USD)</span>
+                    <span>Price (PKR)</span>
                     <input
                       type="number"
                       required
@@ -1436,6 +1436,7 @@ function AdminPortal({
                       onChange={(e) => setNewProp({ ...newProp, type: e.target.value })}
                     >
                       <option>Villa</option>
+                      <option>Cottage</option>
                       <option>House</option>
                       <option>Apartment</option>
                     </select>
@@ -1685,7 +1686,7 @@ function AdminPortal({
                         {aff.referrals} leads • {aff.closedDeals} closed
                       </td>
                       <td style={{ color: 'var(--gold)', fontWeight: 600 }}>
-                        ${aff.totalEarned.toLocaleString()}
+                        PKR {aff.totalEarned.toLocaleString()}
                       </td>
                       <td>
                         <select
@@ -1728,7 +1729,7 @@ function AdminPortal({
                       </td>
                       <td>{p.date}</td>
                       <td>{p.reference}</td>
-                      <td style={{ fontWeight: 700 }}>${p.amount.toLocaleString()}</td>
+                      <td style={{ fontWeight: 700 }}>PKR {p.amount.toLocaleString()}</td>
                       <td>
                         {p.status === 'Paid' ? (
                           <span className="status-pill status-confirmed">
