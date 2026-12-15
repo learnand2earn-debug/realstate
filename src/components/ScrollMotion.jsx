@@ -87,9 +87,18 @@ export function ScrollHorizontalTrack({ items, onSelect }) {
           <button
             key={item.name}
             type="button"
-            className="corridor-chip"
+            className="corridor-chip corridor-chip-3d corridor-chip-photo"
             onClick={() => onSelect && onSelect(item)}
           >
+            {item.image && (
+              <img
+                src={item.image}
+                alt={item.name}
+                className="corridor-chip-img"
+                loading="lazy"
+              />
+            )}
+            <div className="corridor-chip-scrim" aria-hidden="true" />
             <span className="corridor-elev">{item.elevation}</span>
             <strong>{item.name}</strong>
             <small>{item.tag}</small>
@@ -216,7 +225,7 @@ export function ScrollScaleBand({ image, kicker, title, description, stats = [],
           <div className="scroll-scale-stats">
             {stats.map((st, idx) => (
               <ScrollReveal key={st.label} delay={idx * 0.08} distance={24}>
-                <div className="scroll-scale-stat-card">
+                <div className="scroll-scale-stat-card card-3d-slab">
                   <span>{st.season}</span>
                   <strong>{st.value}</strong>
                   <p>{st.label}</p>

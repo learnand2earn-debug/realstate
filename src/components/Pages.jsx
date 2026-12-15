@@ -51,6 +51,7 @@ import {
   ScrollScaleBand,
   ScrollStickyShowcase,
 } from './ScrollMotion';
+import { AnimatedLuxuryTitle } from './Luxury3D';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -78,7 +79,7 @@ function PageHero({ kicker, title, subtitle, stats = [] }) {
           className="subpage-hero-copy"
         >
           <span className="section-kicker">{kicker}</span>
-          <h1>{title}</h1>
+          <AnimatedLuxuryTitle text={title} as="h1" shimmer accentBar />
           <p>{subtitle}</p>
         </motion.div>
         {stats.length > 0 && (
@@ -121,8 +122,11 @@ export function PropertiesPage({
       if (status === 'Saved' && !favorites.includes(p.id)) return false;
       if ((status === 'For Sale' || status === 'For Rent') && p.status !== status) return false;
       if (type !== 'Any Type' && p.type !== type) return false;
-      if (location !== 'All Cities' && !p.location.toLowerCase().includes(location.toLowerCase())) {
-        return false;
+      if (location !== 'All Cities') {
+        const locHaystack = `${p.location} ${p.fullLocation || ''} ${p.title} ${p.description || ''}`.toLowerCase();
+        if (!locHaystack.includes(location.toLowerCase())) {
+          return false;
+        }
       }
       if (Number(minBeds) > 0 && p.beds < Number(minBeds)) return false;
       if (keyword.trim()) {

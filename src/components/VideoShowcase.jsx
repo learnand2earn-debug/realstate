@@ -11,6 +11,7 @@ import {
   Maximize2,
   MessageCircle,
   Mountain,
+  Move,
   RotateCcw,
   Send,
   Sparkles,
@@ -20,6 +21,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { map3DPins } from '../data/siteData';
+import { Galiyat3DScene } from './Galiyat3DScene';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -84,63 +86,44 @@ export function SideSocialRail() {
   );
 }
 
-export function Galiyat3DMapCard({ onOpen3DMap }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [hoveredPin, setHoveredPin] = useState('nathia-gali');
+export function Galiyat3DMapCard({ activePinId, onSelectPin, onOpen3DMap }) {
+  const [hoveredPin, setHoveredPin] = useState(activePinId || 'nathia-gali');
+  const currentPin = activePinId || hoveredPin;
 
-  const handleMove = (e) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: y * -10, ry: x * 12 });
+  const handlePinSelect = (pinId) => {
+    setHoveredPin(pinId);
+    if (onSelectPin) {
+      onSelectPin(pinId);
+    } else if (onOpen3DMap) {
+      onOpen3DMap(pinId);
+    }
   };
 
   return (
-    <div
-      className="map3d-card"
-      onMouseMove={handleMove}
-      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-    >
-      <motion.div
-        className="map3d-stage"
-        animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-        transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-      >
-        <img
-          src="/images/galiyat-3d-map.jpg"
-          alt="Interactive 3D Galiyat Terrain Map — Nathia Gali, Ayubia, Dunga Gali, Changla Gali"
-          className="map3d-island-img"
+    <div className="map3d-card">
+      <div className="map3d-drag-hint">
+        <Move />
+        <span>3D • Drag to Orbit</span>
+      </div>
+
+      <div className="map3d-stage">
+        <Galiyat3DScene
+          mode="card"
+          activePinId={currentPin}
+          autoRotate
+          onHoverPin={setHoveredPin}
+          onSelectPin={handlePinSelect}
         />
         <div className="map3d-mist-glow" aria-hidden="true" />
-
-        {map3DPins.map((pin) => {
-          const isActive = hoveredPin === pin.id;
-          return (
-            <button
-              key={pin.id}
-              type="button"
-              className={`map3d-pin ${isActive ? 'is-active' : ''}`}
-              style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-              onMouseEnter={() => setHoveredPin(pin.id)}
-              onClick={() => onOpen3DMap(pin.id)}
-            >
-              <span className="map3d-pin-dot">
-                <MapPin />
-              </span>
-              <span className="map3d-pin-label">{pin.name}</span>
-            </button>
-          );
-        })}
-      </motion.div>
+      </div>
 
       <button
         type="button"
         className="map3d-open-btn"
-        onClick={() => onOpen3DMap(hoveredPin)}
+        onClick={() => onOpen3DMap(currentPin)}
       >
         <Compass />
-        <span>Explore Galiyat on 3D Map</span>
+        <span>Explore Galiyat</span>
       </button>
     </div>
   );
@@ -154,9 +137,9 @@ export function Galiyat3DMapModal({
   onFilterZone,
 }) {
   const [selectedId, setSelectedId] = useState(initialPinId || 'nathia-gali');
-  const [zoom, setZoom] = useState(1.05);
-  const [tiltX, setTiltX] = useState(14);
-  const [rotZ, setRotZ] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [resetTrigger, setResetTrigger] = useState(0);
 
   const selectedPin = map3DPins.find((p) => p.id === selectedId) || map3DPins[0];
   const zoneProperties = properties.filter((p) =>
@@ -191,28 +174,29 @@ export function Galiyat3DMapModal({
           <div className="map3d-viewport">
             <div className="map3d-viewport-head">
               <div>
-                <span className="map3d-kicker">Interactive 3D Terrain Explorer</span>
+                <span className="map3d-kicker">Interactive 3D Terrain Explorer • Drag &amp; Scroll</span>
                 <h2>Galiyat Mountain Corridor, Pakistan</h2>
               </div>
               <div className="map3d-controls">
                 <button
                   type="button"
                   title="Zoom In"
-                  onClick={() => setZoom((z) => Math.min(1.45, +(z + 0.12).toFixed(2)))}
+                  onClick={() => setZoom((z) => Math.min(1.65, +(z + 0.16).toFixed(2)))}
                 >
                   <ZoomIn />
                 </button>
                 <button
                   type="button"
                   title="Zoom Out"
-                  onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.12).toFixed(2)))}
+                  onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.16).toFixed(2)))}
                 >
                   <ZoomOut />
                 </button>
                 <button
                   type="button"
-                  title="Rotate Terrain"
-                  onClick={() => setRotZ((r) => (r >= 10 ? -10 : r + 10))}
+                  title={autoRotate ? 'Pause Auto-Orbit' : 'Resume Auto-Orbit'}
+                  className={autoRotate ? 'is-active-ctrl' : ''}
+                  onClick={() => setAutoRotate((v) => !v)}
                 >
                   <Compass />
                 </button>
@@ -220,9 +204,9 @@ export function Galiyat3DMapModal({
                   type="button"
                   title="Reset 3D View"
                   onClick={() => {
-                    setZoom(1.05);
-                    setTiltX(14);
-                    setRotZ(0);
+                    setZoom(1);
+                    setAutoRotate(true);
+                    setResetTrigger((n) => n + 1);
                   }}
                 >
                   <RotateCcw />
@@ -231,34 +215,16 @@ export function Galiyat3DMapModal({
             </div>
 
             <div className="map3d-canvas-wrap">
-              <motion.div
-                className="map3d-canvas"
-                animate={{
-                  scale: zoom,
-                  rotateX: tiltX,
-                  rotateZ: rotZ,
-                }}
-                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-              >
-                <img src="/images/galiyat-3d-map.jpg" alt="3D Galiyat terrain" />
-                {map3DPins.map((pin) => {
-                  const active = pin.id === selectedId;
-                  return (
-                    <button
-                      key={pin.id}
-                      type="button"
-                      className={`map3d-pin map3d-pin-lg ${active ? 'is-active' : ''}`}
-                      style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                      onClick={() => setSelectedId(pin.id)}
-                    >
-                      <span className="map3d-pin-dot">
-                        <MapPin />
-                      </span>
-                      <span className="map3d-pin-label">{pin.name}</span>
-                    </button>
-                  );
-                })}
-              </motion.div>
+              <div className="map3d-canvas">
+                <Galiyat3DScene
+                  mode="modal"
+                  activePinId={selectedId}
+                  zoom={zoom}
+                  autoRotate={autoRotate}
+                  resetTrigger={resetTrigger}
+                  onSelectPin={setSelectedId}
+                />
+              </div>
             </div>
 
             <div className="map3d-zone-tabs">

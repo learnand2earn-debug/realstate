@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -38,6 +38,7 @@ import {
   Mountain,
   Phone,
   Play,
+  RotateCcw,
   Search,
   Send,
   Shield,
@@ -58,18 +59,29 @@ import {
   initialLeads,
   initialPayoutHistory,
   initialProperties,
+  map3DPins,
   nathiaStandardsSteps,
   seasonalDemandStats,
   testimonials,
 } from './data/siteData';
-import {
-  AboutPage,
-  ContactPage,
-  LegalPage,
-  PropertiesPage,
-  ServicesPage,
-} from './components/Pages';
-import { PortalWorkspace } from './components/Portals';
+const PropertiesPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.PropertiesPage }))
+);
+const ServicesPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.ServicesPage }))
+);
+const AboutPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.ContactPage }))
+);
+const LegalPage = lazy(() =>
+  import('./components/Pages').then((m) => ({ default: m.LegalPage }))
+);
+const PortalWorkspace = lazy(() =>
+  import('./components/Portals').then((m) => ({ default: m.PortalWorkspace }))
+);
 import {
   ScrollHorizontalTrack,
   ScrollParallaxImage,
@@ -83,13 +95,15 @@ import {
   Galiyat3DMapModal,
   SideSocialRail,
 } from './components/VideoShowcase';
+import { HeroCinema3D } from './components/HeroCinema3D';
+import { Ambient3DBackdrop, AnimatedLuxuryTitle, Tilt3DCard } from './components/Luxury3D';
 
 const features = [
-  { icon: House, title: 'Trusted Agency', subtitle: '7+ Years in Galiyat' },
-  { icon: ShieldCheck, title: '100% GDA Verified', subtitle: 'Secure Transfers' },
-  { icon: Handshake, title: 'Local Advisors', subtitle: 'Nathia Gali Desk' },
-  { icon: Gem, title: 'Signature Estates', subtitle: 'Villas & Cottages' },
-  { icon: Headset, title: '24/7 Caretaker', subtitle: 'Always On-Ground' },
+  { icon: House, title: 'Trusted Agency', subtitle: '7+ Years in Galiyat', image: '/images/luxury-villa.jpg' },
+  { icon: ShieldCheck, title: '100% GDA Verified', subtitle: 'Secure Transfers', image: '/images/nathia-manor.jpg' },
+  { icon: Handshake, title: 'Local Advisors', subtitle: 'Nathia Gali Desk', image: '/images/about-city.jpg' },
+  { icon: Gem, title: 'Signature Estates', subtitle: 'Villas & Cottages', image: '/images/dream-villa.jpg' },
+  { icon: Headset, title: '24/7 Caretaker', subtitle: 'Always On-Ground', image: '/images/dunga-gali-lodge.jpg' },
 ];
 
 const ease = [0.22, 1, 0.36, 1];
@@ -500,12 +514,7 @@ function Hero({ onTour, onExplore, onScrollToExplore }) {
         my.set(0);
       }}
     >
-      <motion.div
-        className="hero-image"
-        style={{ x: imageX, y: scrollBgY }}
-        animate={{ scale: [1.03, 1.08, 1.03] }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      <HeroCinema3D />
       <div className="hero-sunbeam" aria-hidden="true" />
       <div className="hero-shade" />
       <div className="hero-glow" />
@@ -537,22 +546,50 @@ function Hero({ onTour, onExplore, onScrollToExplore }) {
       >
         <motion.div className="hero-kicker-row" variants={item}>
           <Mountain />
-          <span>Discover Luxury Above the Clouds</span>
+          <motion.span
+            initial={{ letterSpacing: '0.05em', opacity: 0 }}
+            animate={{ letterSpacing: '0.16em', opacity: 1 }}
+            transition={{ duration: 0.95, ease }}
+          >
+            DISCOVER LUXURY ABOVE THE CLOUDS
+          </motion.span>
         </motion.div>
 
-        <motion.h1 className="hero-monument-title" variants={item}>
-          <span>GALIYAT</span>
-          <strong>ESTATES</strong>
+        <motion.h1 className="hero-monument-title hero-luxury-headline" variants={item}>
+          <span className="hero-line-mask">
+            <motion.span
+              className="hero-gold-shimmer-line"
+              initial={{ y: '105%', opacity: 0, rotateX: 22 }}
+              animate={{ y: '0%', opacity: 1, rotateX: 0 }}
+              transition={{ duration: 0.85, delay: 0.14, ease }}
+            >
+              WHERE LUXURY
+            </motion.span>
+          </span>
+          <span className="hero-line-mask">
+            <motion.strong
+              className="hero-gold-shimmer-line"
+              initial={{ y: '105%', opacity: 0, rotateX: 22 }}
+              animate={{ y: '0%', opacity: 1, rotateX: 0 }}
+              transition={{ duration: 0.92, delay: 0.28, ease }}
+            >
+              MEETS THE MOUNTAINS
+            </motion.strong>
+          </span>
         </motion.h1>
 
-        <motion.h2 className="hero-serif-subtitle" variants={item}>
-          Where Luxury Meets the Mountains
+        <motion.h2
+          className="hero-serif-subtitle"
+          initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.8, delay: 0.44, ease }}
+        >
+          W Holdings • Galiyat Estates
         </motion.h2>
 
         <motion.p variants={item}>
-          Discover exceptional properties, breathtaking mountain views
-          <br />
-          and exclusive real estate opportunities in Pakistan&apos;s Galiyat.
+          Discover exceptional properties, breathtaking mountain views, and exclusive real estate
+          opportunities in Pakistan&apos;s most beautiful mountain destinations.
         </motion.p>
 
         <motion.div className="hero-buttons" variants={item}>
@@ -598,83 +635,96 @@ function Hero({ onTour, onExplore, onScrollToExplore }) {
   );
 }
 
-function SearchPanel({ filters, setFilters, onSearch }) {
+function SearchPanel({ filters, setFilters, onSearch, onReset, hasActiveFilters, matchCount }) {
   const update = (key) => (event) =>
     setFilters((current) => ({ ...current, [key]: event.target.value }));
   return (
-    <form className="search-panel search-panel-video" id="search" onSubmit={onSearch}>
-      <label className="search-field">
-        <MapPin />
-        <span className="select-wrap">
-          <select value={filters.location} onChange={update('location')} aria-label="Property location">
-            <option value="All Cities">All Locations</option>
-            <option value="Nathia Gali">Nathia Gali</option>
-            <option value="Dunga Gali">Dunga Gali</option>
-            <option value="Ayubia">Ayubia</option>
-            <option value="Changla Gali">Changla Gali</option>
-          </select>
-          <ChevronDown />
-        </span>
-      </label>
+    <div className="search-panel-outer">
+      <form className="search-panel search-panel-video" id="search" onSubmit={onSearch}>
+        <label className="search-field">
+          <MapPin />
+          <span className="select-wrap">
+            <select value={filters.location} onChange={update('location')} aria-label="Property location">
+              <option value="All Cities">All Locations</option>
+              <option value="Nathia Gali">Nathia Gali</option>
+              <option value="Dunga Gali">Dunga Gali</option>
+              <option value="Ayubia">Ayubia</option>
+              <option value="Changla Gali">Changla Gali</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
 
-      <label className="search-field">
-        <House />
-        <span className="select-wrap">
-          <select value={filters.type} onChange={update('type')} aria-label="Property type">
-            <option value="Any Type">All Properties</option>
-            <option value="Villa">Mountain Villa</option>
-            <option value="Cottage">Wooden Cottage</option>
-            <option value="House">Mountain House</option>
-            <option value="Apartment">Serviced Suite</option>
-          </select>
-          <ChevronDown />
-        </span>
-      </label>
+        <label className="search-field">
+          <House />
+          <span className="select-wrap">
+            <select value={filters.type} onChange={update('type')} aria-label="Property type">
+              <option value="Any Type">All Properties</option>
+              <option value="Villa">Mountain Villa</option>
+              <option value="Cottage">Wooden Cottage</option>
+              <option value="House">Mountain House</option>
+              <option value="Apartment">Serviced Suite</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
 
-      <label className="search-field">
-        <Tag />
-        <span className="select-wrap">
-          <select value={filters.minPrice} onChange={update('minPrice')} aria-label="Minimum price">
-            <option value="0">Min Price</option>
-            <option value="15000000">PKR 15,000,000+</option>
-            <option value="25000000">PKR 25,000,000+</option>
-            <option value="40000000">PKR 40,000,000+</option>
-          </select>
-          <ChevronDown />
-        </span>
-      </label>
+        <label className="search-field">
+          <Tag />
+          <span className="select-wrap">
+            <select value={filters.minPrice} onChange={update('minPrice')} aria-label="Minimum price">
+              <option value="0">Min Price</option>
+              <option value="15000000">PKR 15,000,000+</option>
+              <option value="25000000">PKR 25,000,000+</option>
+              <option value="40000000">PKR 40,000,000+</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
 
-      <label className="search-field">
-        <Tag />
-        <span className="select-wrap">
-          <select value={filters.maxPrice} onChange={update('maxPrice')} aria-label="Maximum price">
-            <option value="0">Max Price</option>
-            <option value="25000000">Up to PKR 25M</option>
-            <option value="45000000">Up to PKR 45M</option>
-            <option value="70000000">Up to PKR 70M</option>
-          </select>
-          <ChevronDown />
-        </span>
-      </label>
+        <label className="search-field">
+          <Tag />
+          <span className="select-wrap">
+            <select value={filters.maxPrice} onChange={update('maxPrice')} aria-label="Maximum price">
+              <option value="0">Max Price</option>
+              <option value="25000000">Up to PKR 25M</option>
+              <option value="45000000">Up to PKR 45M</option>
+              <option value="70000000">Up to PKR 70M</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
 
-      <label className="search-field">
-        <BedDouble />
-        <span className="select-wrap">
-          <select value={filters.beds} onChange={update('beds')} aria-label="Minimum bedrooms">
-            <option value="0">Bedrooms</option>
-            <option value="2">2+ Beds</option>
-            <option value="3">3+ Beds</option>
-            <option value="4">4+ Beds</option>
-            <option value="5">5+ Beds</option>
-          </select>
-          <ChevronDown />
-        </span>
-      </label>
+        <label className="search-field">
+          <BedDouble />
+          <span className="select-wrap">
+            <select value={filters.beds} onChange={update('beds')} aria-label="Minimum bedrooms">
+              <option value="0">Bedrooms</option>
+              <option value="2">2+ Beds</option>
+              <option value="3">3+ Beds</option>
+              <option value="4">4+ Beds</option>
+              <option value="5">5+ Beds</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
 
-      <button className="button button-gold search-button" type="submit">
-        <Search /> Search Properties
-      </button>
-    </form>
+        <button className="button button-gold search-button" type="submit">
+          <Search /> Search Properties
+        </button>
+      </form>
+
+      {hasActiveFilters && (
+        <div className="search-active-bar">
+          <span>
+            Showing <strong>{matchCount}</strong> matching {matchCount === 1 ? 'property' : 'properties'}
+          </span>
+          <button type="button" className="search-reset-btn" onClick={onReset}>
+            <RotateCcw /> Reset Filters
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -685,32 +735,72 @@ function FeaturedShowcaseRow({
   onOpenProperty,
   onViewAll,
   onOpen3DMap,
+  onSelectZone,
 }) {
   const [offset, setOffset] = useState(0);
-  const saleList = properties.filter((p) => p.status === 'For Sale');
-  const pool = saleList.length >= 3 ? saleList : properties;
-  const shown = [
-    pool[offset % pool.length],
-    pool[(offset + 1) % pool.length],
-    pool[(offset + 2) % pool.length],
-  ].filter(Boolean);
+  const [activeZoneId, setActiveZoneId] = useState(null);
+
+  const activePin = map3DPins.find((p) => p.id === activeZoneId);
+  const baseList = properties.filter((p) => p.status === 'For Sale');
+  const zoneFiltered = activePin
+    ? properties.filter((p) => p.location.toLowerCase().includes(activePin.name.toLowerCase()))
+    : [];
+  const pool =
+    zoneFiltered.length > 0
+      ? zoneFiltered
+      : baseList.length >= 3
+        ? baseList
+        : properties;
+
+  const shown =
+    pool.length <= 3
+      ? pool
+      : [
+          pool[offset % pool.length],
+          pool[(offset + 1) % pool.length],
+          pool[(offset + 2) % pool.length],
+        ].filter(Boolean);
+
+  const handleMapPinClick = (pinId) => {
+    setActiveZoneId(pinId);
+    setOffset(0);
+    const pin = map3DPins.find((p) => p.id === pinId);
+    if (pin && onSelectZone) {
+      onSelectZone(pin.name);
+    }
+  };
 
   return (
     <section className="featured-showcase-section container" id="featured-showcase">
       <div className="featured-showcase-grid">
         <Reveal className="featured-showcase-intro" y={20}>
-          <span className="showcase-kicker">Explore Our Premium Properties</span>
-          <h2>
-            Find Your Place
-            <br />
-            Above the Ordinary
-          </h2>
+          <span className="showcase-kicker">PREMIUM PROPERTIES</span>
+          <AnimatedLuxuryTitle
+            text="Find Your Place Above the Ordinary."
+            as="h2"
+            shimmer
+            accentBar
+          />
           <p>
-            Explore our handpicked selection of luxury properties in Galiyat&apos;s most beautiful locations.
+            Explore our handpicked selection of luxury mountain villas, cedar cottages, and heritage
+            residences across Galiyat&apos;s finest ridges.
           </p>
           <button type="button" className="button button-gold" onClick={onViewAll}>
-            View All Properties <ArrowRight />
+            Explore All Properties <ArrowRight />
           </button>
+          {activePin && (
+            <button
+              type="button"
+              className="showcase-zone-reset"
+              onClick={() => {
+                setActiveZoneId(null);
+                setOffset(0);
+              }}
+            >
+              <span>Showing: {activePin.name}</span>
+              <X />
+            </button>
+          )}
         </Reveal>
 
         <div className="featured-cards-rail">
@@ -720,14 +810,14 @@ function FeaturedShowcaseRow({
                 const fav = favorites.includes(prop.id);
                 return (
                   <motion.article
-                    key={`${prop.id}-${offset}`}
-                    className="video-prop-card"
+                    key={`${prop.id}-${offset}-${activeZoneId || 'all'}`}
+                    className="video-prop-card-motion"
                     initial={{ opacity: 0, y: 18, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.42, delay: idx * 0.06, ease }}
-                    whileHover={{ y: -6 }}
                   >
+                    <Tilt3DCard className="video-prop-card" intensity={6.5}>
                     <div
                       className="video-prop-img"
                       onClick={() => onOpenProperty(prop)}
@@ -779,32 +869,39 @@ function FeaturedShowcaseRow({
                         </span>
                       </div>
                     </div>
+                    </Tilt3DCard>
                   </motion.article>
                 );
               })}
             </AnimatePresence>
           </div>
 
-          <div className="featured-rail-nav">
-            <button
-              type="button"
-              aria-label="Previous featured properties"
-              onClick={() => setOffset((o) => (o - 1 + pool.length) % pool.length)}
-            >
-              <ChevronLeft />
-            </button>
-            <button
-              type="button"
-              aria-label="Next featured properties"
-              onClick={() => setOffset((o) => (o + 1) % pool.length)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
+          {pool.length > 1 && (
+            <div className="featured-rail-nav">
+              <button
+                type="button"
+                aria-label="Previous featured properties"
+                onClick={() => setOffset((o) => (o - 1 + pool.length) % pool.length)}
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                type="button"
+                aria-label="Next featured properties"
+                onClick={() => setOffset((o) => (o + 1) % pool.length)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+          )}
         </div>
 
         <Reveal className="featured-map-col" delay={0.12} y={20}>
-          <Galiyat3DMapCard onOpen3DMap={onOpen3DMap} />
+          <Galiyat3DMapCard
+            activePinId={activeZoneId || 'nathia-gali'}
+            onSelectPin={handleMapPinClick}
+            onOpen3DMap={onOpen3DMap}
+          />
         </Reveal>
       </div>
     </section>
@@ -818,18 +915,20 @@ function Features() {
         const Icon = feature.icon;
         return (
           <Reveal key={feature.title} delay={index * 0.08} y={24} scale={0.95}>
-            <motion.div
-              className="feature-card"
-              whileHover={{ y: -6, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            >
-              <Icon />
+            <Tilt3DCard className="feature-card feature-card-photo" intensity={7}>
+              <div
+                className="feature-card-bg"
+                style={{ backgroundImage: `url('${feature.image}')` }}
+                aria-hidden="true"
+              />
+              <span className="feature-icon-3d">
+                <Icon />
+              </span>
               <p>
                 {feature.title}
                 <span>{feature.subtitle}</span>
               </p>
-            </motion.div>
+            </Tilt3DCard>
           </Reveal>
         );
       })}
@@ -855,16 +954,26 @@ function PropertyCard({ property, favorite, onFavorite, onOpen, index }) {
   return (
     <motion.article
       layout
-      className="property-card"
+      className="property-card tilt3d-card"
       initial={{ opacity: 0, y: 32, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.6, delay: Math.min(index * 0.05, 0.25), ease }}
-      whileHover={{ y: -7 }}
-      onMouseMove={onTilt}
-      onMouseLeave={resetTilt}
+      onMouseMove={(event) => {
+        onTilt(event);
+        const card = event.currentTarget;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--glare-x', `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-opacity', '1');
+      }}
+      onMouseLeave={(event) => {
+        resetTilt(event);
+        event.currentTarget.style.setProperty('--glare-opacity', '0');
+      }}
     >
+      <div className="tilt3d-glare" aria-hidden="true" />
       <div
         className="property-image"
         onClick={() => onOpen(property)}
@@ -963,9 +1072,12 @@ function About({ onLearnMore }) {
         </Reveal>
         <Reveal className="about-copy" delay={0.1}>
           <span className="section-kicker">About Galiyat Estates</span>
-          <h2>
-            Nathia Gali Estates, <span>Crafted for Generations</span>
-          </h2>
+          <AnimatedLuxuryTitle
+            text="Nathia Gali Estates, Crafted for Generations"
+            as="h2"
+            shimmer
+            accentBar
+          />
           <p>
             W Holdings • Galiyat Estates specializes in GDA-verified mountain villas, cedar cottages, and holiday residences across Nathia Gali, Dunga Gali, Ayubia, and Changla Gali. With on-ground teams and transparent transfer handling, owning in the hills is effortless.
           </p>
@@ -1000,18 +1112,14 @@ function AgentsSection() {
     <section className="agents-section container" id="agents">
       <Reveal className="section-heading">
         <div>
-          <h2>Meet Our Galiyat Advisors</h2>
+          <AnimatedLuxuryTitle text="Meet Our Galiyat Advisors" as="h2" accentBar />
           <p>Dedicated on-ground real estate specialists committed to your lifestyle and portfolio goals</p>
         </div>
       </Reveal>
       <div className="agents-grid">
         {agents.map((agent, index) => (
           <Reveal key={agent.id} delay={index * 0.1} y={28} scale={0.96}>
-            <motion.div
-              className="agent-card"
-              whileHover={{ y: -7, scale: 1.01 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            >
+            <Tilt3DCard className="agent-card" intensity={6.5}>
               <div className="agent-avatar-wrap">
                 <img src={agent.avatar} alt={agent.name} className="agent-avatar" loading="lazy" />
               </div>
@@ -1036,7 +1144,7 @@ function AgentsSection() {
                   <Phone style={{ width: '15px', height: '15px' }} /> Call
                 </a>
               </div>
-            </motion.div>
+            </Tilt3DCard>
           </Reveal>
         ))}
       </div>
@@ -1049,18 +1157,14 @@ function TestimonialsSection() {
     <section className="testimonials-section container" id="testimonials">
       <Reveal className="section-heading">
         <div>
-          <h2>Client Stories &amp; Trust</h2>
+          <AnimatedLuxuryTitle text="Client Stories & Trust" as="h2" accentBar />
           <p>Hear from homeowners and investors who acquired their mountain sanctuary with W Holdings</p>
         </div>
       </Reveal>
       <div className="testimonials-grid">
         {testimonials.map((item, index) => (
           <Reveal key={item.id} delay={index * 0.1} y={28} scale={0.96}>
-            <motion.div
-              className="testimonial-card"
-              whileHover={{ y: -6, scale: 1.01 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            >
+            <Tilt3DCard className="testimonial-card" intensity={6}>
               <div>
                 <div className="testimonial-stars">
                   {Array.from({ length: item.rating }).map((_, i) => (
@@ -1076,7 +1180,7 @@ function TestimonialsSection() {
                 </div>
                 <span className="testimonial-tag">{item.tag}</span>
               </div>
-            </motion.div>
+            </Tilt3DCard>
           </Reveal>
         ))}
       </div>
@@ -1089,18 +1193,14 @@ function BlogSection({ onReadArticle }) {
     <section className="blog-section container" id="blog">
       <Reveal className="section-heading">
         <div>
-          <h2>Galiyat Market Insights</h2>
+          <AnimatedLuxuryTitle text="Galiyat Market Insights" as="h2" accentBar />
           <p>In-depth analysis, holiday yield advisory, and mountain architectural intelligence</p>
         </div>
       </Reveal>
       <div className="blog-grid">
         {articles.map((article, index) => (
           <Reveal key={article.id} delay={index * 0.1} y={28} scale={0.96}>
-            <motion.article
-              className="blog-card"
-              whileHover={{ y: -7, scale: 1.01 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            >
+            <Tilt3DCard as="article" className="blog-card" intensity={6}>
               <div className="blog-image-wrap">
                 <img src={article.image} alt={article.title} loading="lazy" />
                 <span className="blog-category-badge">{article.category}</span>
@@ -1124,7 +1224,7 @@ function BlogSection({ onReadArticle }) {
                   Read Full Insight <ArrowRight style={{ width: '14px', height: '14px' }} />
                 </button>
               </div>
-            </motion.article>
+            </Tilt3DCard>
           </Reveal>
         ))}
       </div>
@@ -1141,6 +1241,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       title: 'Client Private Desk',
       desc: 'Track acquisition milestones, manage your saved shortlist, schedule private viewings, and review GDA legal documents.',
       cta: 'Enter Client Portal',
+      image: '/images/luxury-villa.jpg',
     },
     {
       role: 'affiliate',
@@ -1149,6 +1250,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       title: 'Affiliate Partner Network',
       desc: 'Generate tracked referral URLs, introduce buyers across Pakistan, monitor PKR commissions, and request IBFT payouts.',
       cta: 'Enter Affiliate Portal',
+      image: '/images/modern-house.jpg',
     },
     {
       role: 'admin',
@@ -1157,6 +1259,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
       title: 'Executive Admin Suite',
       desc: 'Publish and manage Galiyat property listings, oversee incoming client leads CRM, and approve affiliate commission payouts.',
       cta: 'Enter Admin Portal',
+      image: '/images/pine-penthouse.jpg',
     },
   ];
 
@@ -1164,7 +1267,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
     <section className="portal-showcase container" aria-label="Dedicated Stakeholder Portals">
       <Reveal className="section-heading">
         <div>
-          <h2>Dedicated Stakeholder Portals</h2>
+          <AnimatedLuxuryTitle text="Dedicated Stakeholder Portals" as="h2" accentBar />
           <p>Purpose-built workspaces for clients, referral partners, and brokerage management</p>
         </div>
       </Reveal>
@@ -1173,16 +1276,15 @@ function PortalShowcaseBand({ onOpenPortal }) {
           const Icon = item.icon;
           return (
             <Reveal key={item.role} delay={idx * 0.08} y={24}>
-              <motion.div
-                className="portal-showcase-card"
-                whileHover={{ y: -6 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-              >
+              <Tilt3DCard className="portal-showcase-card portal-card-photo" intensity={6.5}>
+                <div className="portal-card-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                  <span className="portal-showcase-tag">{item.tag}</span>
+                </div>
                 <div className="portal-showcase-top">
                   <div className="portal-showcase-icon">
                     <Icon />
                   </div>
-                  <span className="portal-showcase-tag">{item.tag}</span>
                 </div>
                 <h3>{item.title}</h3>
                 <p>{item.desc}</p>
@@ -1193,7 +1295,7 @@ function PortalShowcaseBand({ onOpenPortal }) {
                 >
                   {item.cta} <ArrowRight />
                 </button>
-              </motion.div>
+              </Tilt3DCard>
             </Reveal>
           );
         })}
@@ -1341,6 +1443,194 @@ function SiteFooter({ onNavigate, onOpenPortal, onOpen3DMap, onSubscribeNewslett
         </div>
       </div>
     </footer>
+  );
+}
+
+function HomeContactSection({ onRecordLead }) {
+  const [form, setForm] = useState({
+    clientName: '',
+    email: '',
+    phone: '',
+    interest: 'Buying a Mountain Villa',
+    message: '',
+  });
+  const [sent, setSent] = useState(false);
+
+  const submitInquiry = (e) => {
+    e.preventDefault();
+    onRecordLead({
+      clientName: form.clientName,
+      email: form.email,
+      phone: form.phone,
+      interest: form.interest,
+      propertyTitle: `${form.interest} — Homepage Inquiry`,
+      budget: 'Consultation',
+      source: 'Homepage Luxury Inquiry Form',
+      notes: form.message,
+    });
+    setSent(true);
+    setForm({
+      clientName: '',
+      email: '',
+      phone: '',
+      interest: 'Buying a Mountain Villa',
+      message: '',
+    });
+  };
+
+  return (
+    <div className="cta-wrap container">
+      <section className="home-contact-section" id="contact">
+        <div className="home-contact-grid">
+          <div className="home-contact-info">
+            <motion.div
+              className="crown-icon"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <Crown />
+            </motion.div>
+            <span className="section-kicker">Private Hill Advisory</span>
+            <AnimatedLuxuryTitle
+              text="Your Mountain Sanctuary Is One Conversation Away"
+              as="h2"
+              shimmer
+              accentBar
+            />
+            <p>
+              Connect directly with our Nathia Gali hill office for private villa viewings, GDA
+              verified title dossiers, or bespoke investment mandates across Galiyat.
+            </p>
+
+            <div className="home-contact-meta">
+              <div>
+                <MapPin />
+                <div>
+                  <strong>Nathia Gali Flagship Desk</strong>
+                  <span>Governor House Road, Nathia Gali, KP, Pakistan</span>
+                </div>
+              </div>
+              <div>
+                <Phone />
+                <div>
+                  <strong>Direct Advisory Line</strong>
+                  <span>+92 314 6801274 • Daily 9:00 AM – 7:00 PM PKT</span>
+                </div>
+              </div>
+              <div>
+                <Mail />
+                <div>
+                  <strong>Private Concierge Email</strong>
+                  <span>advisory@wholdings.pk</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="home-contact-actions">
+              <motion.a
+                className="button button-gold button-large"
+                href="tel:+923146801274"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <Phone /> <span>Call +92 314 6801274</span>
+              </motion.a>
+              <a
+                className="button button-outline button-large"
+                href={`https://wa.me/923146801274?text=${encodeURIComponent(
+                  'Hello W Holdings Galiyat Estates, I would like to schedule a private property consultation.'
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle /> WhatsApp Desk
+              </a>
+            </div>
+          </div>
+
+          <Tilt3DCard className="home-contact-form-card" intensity={4}>
+            <h3>Request a Private Consultation</h3>
+            <p>Submit your requirements and our senior Galiyat advisor will respond within 2 hours.</p>
+
+            {sent && (
+              <motion.div
+                className="inline-success-banner"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <Check />
+                <div>
+                  <strong>Inquiry Sent to W Holdings Advisory</strong>
+                  <span>Logged directly in our CRM — our Nathia Gali advisor will contact you shortly.</span>
+                </div>
+              </motion.div>
+            )}
+
+            <form className="home-contact-form" onSubmit={submitInquiry}>
+              <div className="form-two-col">
+                <label>
+                  <span>Full Name</span>
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. Kamran Qureshi"
+                    value={form.clientName}
+                    onChange={(e) => setForm({ ...form, clientName: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>Email Address</span>
+                  <input
+                    required
+                    type="email"
+                    placeholder="name@example.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  />
+                </label>
+              </div>
+              <div className="form-two-col">
+                <label>
+                  <span>Phone / WhatsApp</span>
+                  <input
+                    required
+                    type="tel"
+                    placeholder="+92 300 0000000"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>Property Interest</span>
+                  <select
+                    value={form.interest}
+                    onChange={(e) => setForm({ ...form, interest: e.target.value })}
+                  >
+                    <option>Buying a Mountain Villa</option>
+                    <option>Dunga Gali Wooden Cottage</option>
+                    <option>Ayubia / Changla Ridge Estate</option>
+                    <option>Serviced Penthouse Lease</option>
+                    <option>Overseas Investor Advisory</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                <span>Message</span>
+                <textarea
+                  rows={3}
+                  placeholder="Share preferred Galiyat location, bedrooms, or target viewing dates..."
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                />
+              </label>
+              <button type="submit" className="button button-gold button-large" style={{ width: '100%' }}>
+                <span>Submit Inquiry</span> <ArrowRight />
+              </button>
+            </form>
+          </Tilt3DCard>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -1800,6 +2090,25 @@ function App() {
     return () => clearTimeout(timeout);
   }, [toast]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const propId = params.get('property');
+    const refCode = params.get('ref');
+    if (propId) {
+      const match = properties.find((p) => String(p.id) === String(propId));
+      if (match) setSelectedProperty(match);
+    }
+    if (refCode) {
+      setToast(`Welcome via W Holdings Partner Code ${refCode}.`);
+    }
+    const hash = window.location.hash?.replace('#', '');
+    if (!hash) return;
+    const timer = setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, []);
+
   const navigateTo = (page, sectionId) => {
     setActivePage(page);
     if (sectionId) {
@@ -1956,6 +2265,13 @@ function App() {
     setToast('Viewing appointment cancelled.');
   };
 
+  const handleUpdateAppointmentStatus = (id, status) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status } : a))
+    );
+    setToast(`Viewing ${id} updated to "${status}".`);
+  };
+
   const handleAddReferral = (refData) => {
     const newRef = {
       id: `REF-${Math.floor(710 + Math.random() * 280)}`,
@@ -1975,7 +2291,7 @@ function App() {
       {
         id: `LD-${Math.floor(1050 + Math.random() * 8900)}`,
         clientName: refData.clientName,
-        phone: 'Partner Intro',
+        phone: refData.clientPhone || 'Partner Intro',
         email: 'partner-referral@wholdings.pk',
         propertyTitle: refData.propertyTitle,
         interest: 'Buying a property',
@@ -1991,12 +2307,12 @@ function App() {
     setToast(`Referral for ${refData.clientName} registered & sent to Advisory Desk.`);
   };
 
-  const handleRequestPayout = (amount) => {
+  const handleRequestPayout = (amount, method = 'Bank IBFT / Wire •••• 4821') => {
     if (amount <= 0) return;
     const newPayout = {
       id: `PAY-${Math.floor(9200 + Math.random() * 700)}`,
       date: new Date().toISOString().slice(0, 10),
-      method: 'Bank IBFT / Wire •••• 4821',
+      method,
       amount,
       reference: 'Affiliate Commission Withdrawal Request',
       status: 'Pending Approval',
@@ -2012,6 +2328,13 @@ function App() {
     const created = { ...prop, id: Date.now() };
     setProperties((prev) => [created, ...prev]);
     setToast(`"${prop.title}" published to live website portfolio.`);
+  };
+
+  const handleEditProperty = (id, updatedFields) => {
+    setProperties((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p))
+    );
+    setToast(`"${updatedFields.title}" updated live on website.`);
   };
 
   const handleUpdatePropertyStatus = (id, status) => {
@@ -2034,6 +2357,28 @@ function App() {
     setToast(`Assigned ${advisor} to lead ${id}.`);
   };
 
+  const handleAddAffiliate = ({ name, company, commissionRate }) => {
+    const rate = Number(commissionRate) || 3.5;
+    const tier =
+      rate >= 5 ? 'Executive Partner' : rate >= 3.5 ? 'Premier Partner' : 'Associate Partner';
+    const code = `WH-PARTNER-${Math.floor(200 + Math.random() * 799)}`;
+    const created = {
+      id: Date.now(),
+      name: name.trim(),
+      company: company.trim() || 'Independent Brokerage',
+      code,
+      tier,
+      commissionRate: rate,
+      referrals: 0,
+      closedDeals: 0,
+      clicks: 0,
+      totalEarned: 0,
+      pendingPayout: 0,
+    };
+    setAffiliates((prev) => [created, ...prev]);
+    setToast(`Partner ${created.name} onboarded with code ${code}.`);
+  };
+
   const handleUpdateAffiliateTier = (id, rate) => {
     const tierName =
       rate >= 5 ? 'Executive Partner' : rate >= 3.5 ? 'Premier Partner' : 'Associate Partner';
@@ -2053,6 +2398,7 @@ function App() {
   return (
     <div className="app-shell">
       <ScrollProgressBar />
+      <Ambient3DBackdrop />
       <div className="page-ambient" aria-hidden="true" />
 
       <Navbar
@@ -2076,6 +2422,14 @@ function App() {
       />
 
       <main>
+        <Suspense
+          fallback={
+            <div className="page-suspense-loader">
+              <span className="suspense-dot" />
+              <span>Loading W Holdings Experience...</span>
+            </div>
+          }
+        >
         <AnimatePresence mode="wait">
           {activePage === 'home' && (
             <motion.div
@@ -2094,7 +2448,20 @@ function App() {
               />
 
               <Reveal className="search-wrap container" y={18}>
-                <SearchPanel filters={filters} setFilters={setFilters} onSearch={search} />
+                <SearchPanel
+                  filters={filters}
+                  setFilters={setFilters}
+                  onSearch={search}
+                  onReset={resetSearch}
+                  hasActiveFilters={
+                    appliedFilters.location !== 'All Cities' ||
+                    appliedFilters.type !== 'Any Type' ||
+                    appliedFilters.minPrice !== '0' ||
+                    appliedFilters.maxPrice !== '0' ||
+                    appliedFilters.beds !== '0'
+                  }
+                  matchCount={visibleProperties.length}
+                />
               </Reveal>
 
               <FeaturedShowcaseRow
@@ -2104,6 +2471,13 @@ function App() {
                 onOpenProperty={setSelectedProperty}
                 onViewAll={() => navigateTo('properties')}
                 onOpen3DMap={(pinId) => setMap3DPin(pinId || 'nathia-gali')}
+                onSelectZone={(zoneName) => {
+                  const next = { ...filters, location: zoneName };
+                  setFilters(next);
+                  setAppliedFilters(next);
+                  setStatusTab('All');
+                  setToast(`Showing Galiyat properties in ${zoneName}`);
+                }}
               />
 
               <Features />
@@ -2122,7 +2496,7 @@ function App() {
               <section className="properties-section container" id="properties">
                 <Reveal className="section-heading">
                   <div>
-                    <h2>Complete Galiyat Portfolio</h2>
+                    <AnimatedLuxuryTitle text="Complete Galiyat Portfolio" as="h2" shimmer accentBar />
                     <p>Handpicked mountain villas, wooden cottages, and residences across Nathia Gali, Dunga Gali &amp; Ayubia</p>
                   </div>
                   <button
@@ -2224,29 +2598,7 @@ function App() {
 
               <PortalShowcaseBand onOpenPortal={openPortal} />
 
-              <Reveal className="cta-wrap container" y={20}>
-                <section className="cta-section" id="contact">
-                  <motion.div
-                    className="crown-icon"
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  >
-                    <Crown />
-                  </motion.div>
-                  <div className="cta-copy">
-                    <h2>Your Mountain Sanctuary Is One Call Away</h2>
-                    <p>Speak with our Nathia Gali hill office today for private viewings &amp; GDA-verified dossiers.</p>
-                  </div>
-                  <motion.a
-                    className="button button-gold button-large"
-                    href="tel:+923146801274"
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <Phone /> <span>Call Now: +92 314 6801274</span> <ArrowRight />
-                  </motion.a>
-                </section>
-              </Reveal>
+              <HomeContactSection onRecordLead={handleRecordLead} />
             </motion.div>
           )}
 
@@ -2363,13 +2715,17 @@ function App() {
                 payoutHistory={payoutHistory}
                 onBookAppointment={handleBookAppointment}
                 onCancelAppointment={handleCancelAppointment}
+                onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
                 onAddReferral={handleAddReferral}
                 onRequestPayout={handleRequestPayout}
                 onAddProperty={handleAddProperty}
+                onEditProperty={handleEditProperty}
                 onUpdatePropertyStatus={handleUpdatePropertyStatus}
                 onDeleteProperty={handleDeleteProperty}
+                onRecordLead={handleRecordLead}
                 onUpdateLeadStatus={handleUpdateLeadStatus}
                 onUpdateLeadAdvisor={handleUpdateLeadAdvisor}
+                onAddAffiliate={handleAddAffiliate}
                 onUpdateAffiliateTier={handleUpdateAffiliateTier}
                 onApprovePayout={handleApprovePayout}
                 onToast={(msg) => setToast(msg)}
@@ -2377,6 +2733,7 @@ function App() {
             </motion.div>
           )}
         </AnimatePresence>
+        </Suspense>
       </main>
 
       <SiteFooter

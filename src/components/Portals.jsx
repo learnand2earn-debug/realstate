@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -6,16 +6,16 @@ import {
   Award,
   BadgeCheck,
   BarChart3,
-  Briefcase,
   Building2,
   Calendar,
   Check,
   CheckCircle2,
   ClipboardCheck,
-  Clock,
   Copy,
   DollarSign,
   Download,
+  Edit3,
+  FileSpreadsheet,
   FileText,
   Handshake,
   Heart,
@@ -26,14 +26,18 @@ import {
   Lock,
   LogOut,
   MapPin,
+  MessageCircle,
+  Phone,
   Plus,
   Search,
+  Share2,
   Shield,
   Trash2,
   TrendingUp,
-  UserCheck,
+  Trophy,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import { imageLibraryOptions } from '../data/siteData';
 
@@ -48,10 +52,70 @@ const monthlyAffiliateMetrics = [
   { month: 'Dec', earnings: 1260000, referrals: 8 },
 ];
 
+function downloadCsv(filename, headers, rows) {
+  const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const csv = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function downloadDossierDoc(doc, clientName) {
+  const content = [
+    'W HOLDINGS • GALIYAT ESTATES — VERIFIED CLIENT DOCUMENT',
+    '=======================================================',
+    `Document Title : ${doc.title}`,
+    `Category       : ${doc.category}`,
+    `Status         : ${doc.status}`,
+    `Last Updated   : ${doc.updated}`,
+    `Prepared For   : ${clientName}`,
+    `Advisory Desk  : Governor House Road, Nathia Gali, KP, Pakistan`,
+    `Direct Contact : +92 314 6801274 | advisory@wholdings.pk`,
+    '',
+    'Certification: This summary dossier is issued by W Holdings Real Estate',
+    'Advisory Desk confirming GDA title & escrow verification workflow status.',
+  ].join('\n');
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${doc.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function getBaseOrigin() {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin;
+  }
+  return 'https://realstate-snowy-eight.vercel.app';
+}
+
+function getInitials(name = 'WH') {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+}
+
 function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
   const [role, setRole] = useState(targetRole || 'client');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (targetRole) setRole(targetRole);
+  }, [targetRole]);
 
   const roleMeta = {
     client: {
@@ -60,24 +124,27 @@ function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
       defaultName: 'Usman Farooq',
       defaultEmail: 'usman.farooq@capitalpk.com',
       icon: KeyRound,
+      badge: 'VIP Buyer & Investor',
     },
     affiliate: {
-      title: 'Affiliate Partner Network',
-      subtitle: 'Generate referral links, introduce buyers across Pakistan, and track brokerage payouts.',
+      title: 'Affiliate Team Network',
+      subtitle: 'Generate tracked links, register warm leads, monitor team rankings, and withdraw IBFT payouts.',
       defaultName: 'Zainab Malik',
       defaultEmail: 'zainab@margallaadvisors.pk',
       icon: Handshake,
+      badge: 'Brokerage Partner Team',
     },
     admin: {
       title: 'Executive Admin Suite',
-      subtitle: 'Manage Nathia Gali inventory, client leads CRM, site viewings, and partner payouts.',
+      subtitle: 'Control live property inventory, client leads CRM, site tour confirmations, and partner payouts.',
       defaultName: 'Hamza Tariq',
       defaultEmail: 'admin@wholdings.pk',
       icon: Shield,
+      badge: 'Executive Command Center',
     },
   };
 
-  const active = roleMeta[role];
+  const active = roleMeta[role] || roleMeta.client;
   const Icon = active.icon;
 
   const handleSubmit = (e) => {
@@ -96,15 +163,15 @@ function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
           className="portal-auth-intro"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, ease }}
+          transition={{ duration: 0.45, ease }}
         >
           <button type="button" className="portal-back-link" onClick={onBackToSite}>
             <ArrowLeft /> Back to W Holdings
           </button>
-          <span className="section-kicker">Private Access</span>
-          <h1>Dedicated Portals for Clients, Partners & Leadership</h1>
+          <span className="section-kicker">Enterprise Stakeholder Portals</span>
+          <h1>Dedicated Workspaces for Clients, Affiliate Teams &amp; Leadership</h1>
           <p>
-            Every stakeholder operates in a compartmentalized workspace connected directly to our live property inventory and brokerage CRM.
+            Every stakeholder operates in a secure, real-time workspace connected directly to W Holdings&apos; live Galiyat property inventory, viewing schedule, and brokerage CRM.
           </p>
 
           <div className="portal-role-cards">
@@ -137,16 +204,16 @@ function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
         <motion.div
           className="portal-auth-card"
           key={role}
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.4, ease }}
+          transition={{ duration: 0.35, ease }}
         >
           <div className="portal-auth-card-head">
             <div className="portal-auth-badge">
               <Icon />
             </div>
             <div>
-              <span className="portal-kicker-small">Authorized Workspace</span>
+              <span className="portal-kicker-small">{active.badge}</span>
               <h2>{active.title}</h2>
             </div>
           </div>
@@ -179,7 +246,7 @@ function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
           </form>
 
           <div className="portal-auth-divider">
-            <span>or</span>
+            <span>instant enterprise preview</span>
           </div>
 
           <button
@@ -194,7 +261,7 @@ function PortalSignIn({ targetRole, onSelectRole, onLogin, onBackToSite }) {
               })
             }
           >
-            Enter Instant Preview as {active.defaultName}
+            Enter {active.title} as {active.defaultName}
           </button>
         </motion.div>
       </div>
@@ -217,11 +284,51 @@ function PortalShell({
     role === 'admin'
       ? 'Executive Admin Suite'
       : role === 'affiliate'
-        ? 'Affiliate Partner Network'
+        ? 'Affiliate Team Console'
         : 'Client Private Desk';
 
   return (
     <section className="portal-workspace">
+      <div className="container">
+        <div className="portal-enterprise-topbar">
+          <div className="portal-topbar-brand">
+            <img src="/images/logo.png" alt="W Holdings" className="portal-topbar-logo" />
+            <div>
+              <span className="portal-live-dot">
+                <i /> Live Brokerage Sync
+              </span>
+              <strong>{roleLabel}</strong>
+            </div>
+          </div>
+
+          <div className="portal-topbar-controls">
+            <div className="portal-switch-pills portal-topbar-switcher" role="group" aria-label="Switch portal workspace">
+              {[
+                { id: 'client', label: 'Client' },
+                { id: 'affiliate', label: 'Affiliate Team' },
+                { id: 'admin', label: 'Admin' },
+              ].map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={role === r.id ? 'active' : ''}
+                  onClick={() => onSwitchRole(r.id)}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <div className="portal-topbar-user">
+              <span className="portal-avatar-initials">{getInitials(user.name)}</span>
+              <div>
+                <strong>{user.name}</strong>
+                <small>{user.email}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="container portal-layout">
         <aside className="portal-sidebar">
           <div className="portal-user-card">
@@ -252,20 +359,6 @@ function PortalShell({
           </nav>
 
           <div className="portal-sidebar-footer">
-            <span className="portal-switch-label">Switch Portal View</span>
-            <div className="portal-switch-pills">
-              {['client', 'affiliate', 'admin'].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={role === r ? 'active' : ''}
-                  onClick={() => onSwitchRole(r)}
-                >
-                  {r.charAt(0).toUpperCase() + r.slice(1)}
-                </button>
-              ))}
-            </div>
-
             <div className="portal-sidebar-actions">
               <button type="button" className="portal-ghost-btn" onClick={onBackToSite}>
                 <Home /> Public Site
@@ -281,10 +374,10 @@ function PortalShell({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${role}-${activeTab}`}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease }}
             >
               {children}
             </motion.div>
@@ -311,13 +404,16 @@ function ClientPortal({
   onBackToSite,
 }) {
   const [tab, setTab] = useState('overview');
+  const [docCategory, setDocCategory] = useState('All');
   const [booking, setBooking] = useState({
     propertyId: String(properties[0]?.id || 1),
-    date: '2026-12-12',
+    date: '2026-12-22',
     time: '03:00 PM',
     format: 'Private In-Person Tour',
   });
   const [downPct, setDownPct] = useState(25);
+  const [tenureYears, setTenureYears] = useState(15);
+  const [aprRate, setAprRate] = useState(11.5);
   const [calcPropertyId, setCalcPropertyId] = useState(String(properties[0]?.id || 1));
 
   const savedProperties = useMemo(
@@ -331,16 +427,31 @@ function ClientPortal({
   const monthlyEst = useMemo(() => {
     if (!selectedCalcProp || selectedCalcProp.status === 'For Rent') return 0;
     const loan = selectedCalcProp.price * (1 - downPct / 100);
-    const r = 0.054 / 12;
-    const n = 300;
+    const r = aprRate / 100 / 12;
+    const n = tenureYears * 12;
     return Math.round((loan * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1));
-  }, [selectedCalcProp, downPct]);
+  }, [selectedCalcProp, downPct, tenureYears, aprRate]);
+
+  const estAnnualYield = useMemo(() => {
+    if (!selectedCalcProp) return 0;
+    return Math.round(selectedCalcProp.price * 0.088);
+  }, [selectedCalcProp]);
+
+  const filteredDocs = useMemo(() => {
+    if (docCategory === 'All') return documents;
+    return documents.filter((d) => d.category === docCategory);
+  }, [documents, docCategory]);
+
+  const docCategories = useMemo(
+    () => ['All', ...Array.from(new Set(documents.map((d) => d.category)))],
+    [documents]
+  );
 
   const milestones = [
     { label: 'Client Brief & Qualification', status: 'done', date: 'Nov 24' },
     { label: 'Shortlist & Private Tour', status: 'done', date: 'Dec 01' },
-    { label: 'Title & Escrow Review', status: 'active', date: 'In Progress' },
-    { label: 'Closing & Key Handover', status: 'pending', date: 'Scheduled Dec 18' },
+    { label: 'GDA Title & Escrow Review', status: 'active', date: 'In Progress' },
+    { label: 'Closing & Key Handover', status: 'pending', date: 'Scheduled Dec 28' },
   ];
 
   const handleBook = (e) => {
@@ -362,11 +473,13 @@ function ClientPortal({
 
   const navItems = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'shortlist', label: 'Saved Shortlist', icon: Heart, badge: savedProperties.length },
+    { id: 'shortlist', label: 'Saved & Compare', icon: Heart, badge: savedProperties.length },
     { id: 'appointments', label: 'Private Viewings', icon: Calendar, badge: appointments.length },
-    { id: 'documents', label: 'Escrow & Docs', icon: FileText, badge: documents.length },
-    { id: 'calculator', label: 'Financing Planner', icon: DollarSign },
+    { id: 'documents', label: 'Escrow & Legal Vault', icon: FileText, badge: documents.length },
+    { id: 'calculator', label: 'Financing & ROI', icon: DollarSign },
   ];
+
+  const activeTours = appointments.filter((a) => a.status !== 'Cancelled');
 
   return (
     <PortalShell
@@ -384,11 +497,23 @@ function ClientPortal({
           <div className="portal-page-header">
             <div>
               <h2>Welcome back, {user.name.split(' ')[0]}</h2>
-              <p>Active acquisition status, curated shortlist, and scheduled private tours.</p>
+              <p>Live GDA acquisition timeline, saved Galiyat shortlist, and concierge viewings.</p>
             </div>
-            <button type="button" className="button button-gold" onClick={() => setTab('appointments')}>
-              <Calendar /> Schedule Viewing
-            </button>
+            <div className="portal-header-actions">
+              <a
+                className="button button-outline"
+                href={`https://wa.me/923146801274?text=${encodeURIComponent(
+                  `Assalam-o-Alaikum Hamza, this is ${user.name} from the W Holdings Client Portal.`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle style={{ width: '15px', height: '15px' }} /> Concierge WhatsApp
+              </a>
+              <button type="button" className="button button-gold" onClick={() => setTab('appointments')}>
+                <Calendar /> Schedule Viewing
+              </button>
+            </div>
           </div>
 
           <div className="portal-kpi-grid">
@@ -398,25 +523,25 @@ function ClientPortal({
               <small>Synced with main portfolio</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Scheduled Tours</span>
-              <strong>{appointments.filter((a) => a.status !== 'Cancelled').length}</strong>
-              <small>Next: {appointments[0]?.date || 'None'}</small>
+              <span>Active Tours</span>
+              <strong>{activeTours.length}</strong>
+              <small>Next: {activeTours[0]?.date || 'None scheduled'}</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Active Milestone</span>
+              <span>Escrow Milestone</span>
               <strong>GDA Title Review</strong>
-              <small>Miranjani Ridge Villa</small>
+              <small>Stage 3 of 4 • Verified</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Assigned Advisor</span>
+              <span>Dedicated Principal</span>
               <strong>Hamza Tariq</strong>
-              <small>Principal Galiyat Broker</small>
+              <small>Nathia Gali Desk • +92 314 6801274</small>
             </div>
           </div>
 
           <div className="portal-panel">
             <div className="portal-panel-head">
-              <h3>Transaction & Acquisition Progress</h3>
+              <h3>Transaction &amp; GDA Acquisition Progress</h3>
               <span className="status-pill status-progress">Escrow Stage 3 of 4</span>
             </div>
             <div className="milestone-track">
@@ -436,7 +561,7 @@ function ClientPortal({
             <div className="portal-panel-head">
               <h3>Upcoming Private Viewings</h3>
               <button type="button" className="text-link-gold" onClick={() => setTab('appointments')}>
-                Manage all
+                Manage all viewings
               </button>
             </div>
             <div className="portal-table-wrap">
@@ -444,14 +569,14 @@ function ClientPortal({
                 <thead>
                   <tr>
                     <th>Residence</th>
-                    <th>Date & Time</th>
+                    <th>Date &amp; Time</th>
                     <th>Format</th>
                     <th>Advisor</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {appointments.slice(0, 3).map((apt) => (
+                  {appointments.slice(0, 4).map((apt) => (
                     <tr key={apt.id}>
                       <td>
                         <strong>{apt.propertyTitle}</strong>
@@ -465,7 +590,7 @@ function ClientPortal({
                       <td>
                         <span
                           className={`status-pill ${
-                            apt.status === 'Confirmed'
+                            apt.status === 'Confirmed' || apt.status === 'Completed'
                               ? 'status-confirmed'
                               : apt.status === 'Cancelled'
                                 ? 'status-cancelled'
@@ -488,8 +613,8 @@ function ClientPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Saved Property Shortlist</h2>
-              <p>Properties bookmarked across the website appear here automatically.</p>
+              <h2>Saved Property Shortlist &amp; Comparison</h2>
+              <p>Bookmark properties across the website to compare pricing, size, and specs side-by-side.</p>
             </div>
             <button type="button" className="button button-outline" onClick={onBackToSite}>
               Browse More Residences
@@ -497,44 +622,83 @@ function ClientPortal({
           </div>
 
           {savedProperties.length > 0 ? (
-            <div className="portal-saved-grid">
-              {savedProperties.map((prop) => (
-                <div key={prop.id} className="portal-saved-card">
-                  <img src={prop.image} alt={prop.title} />
-                  <div className="portal-saved-body">
-                    <div className="portal-saved-top">
-                      <span className="status-pill status-progress">{prop.status}</span>
-                      <strong>{prop.priceLabel}</strong>
-                    </div>
-                    <h3>{prop.title}</h3>
-                    <p>
-                      <MapPin /> {prop.location}
-                    </p>
-                    <div className="portal-saved-actions">
-                      <button
-                        type="button"
-                        className="button button-gold"
-                        onClick={() => onOpenProperty(prop)}
-                      >
-                        View Dossier
-                      </button>
-                      <button
-                        type="button"
-                        className="button button-outline"
-                        onClick={() => onFavorite(prop)}
-                      >
-                        Remove
-                      </button>
+            <>
+              <div className="portal-saved-grid">
+                {savedProperties.map((prop) => (
+                  <div key={prop.id} className="portal-saved-card">
+                    <img src={prop.image} alt={prop.title} loading="lazy" decoding="async" />
+                    <div className="portal-saved-body">
+                      <div className="portal-saved-top">
+                        <span className="status-pill status-progress">{prop.status}</span>
+                        <strong>{prop.priceLabel}</strong>
+                      </div>
+                      <h3>{prop.title}</h3>
+                      <p>
+                        <MapPin /> {prop.location}
+                      </p>
+                      <div className="portal-saved-actions">
+                        <button
+                          type="button"
+                          className="button button-gold"
+                          onClick={() => onOpenProperty(prop)}
+                        >
+                          View Dossier
+                        </button>
+                        <button
+                          type="button"
+                          className="button button-outline"
+                          onClick={() => onFavorite(prop)}
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
+
+              {savedProperties.length >= 2 && (
+                <div className="portal-panel">
+                  <div className="portal-panel-head">
+                    <h3>Side-by-Side Comparison Matrix</h3>
+                    <span className="status-pill status-confirmed">{savedProperties.length} Estates</span>
+                  </div>
+                  <div className="portal-table-wrap">
+                    <table className="portal-table">
+                      <thead>
+                        <tr>
+                          <th>Residence</th>
+                          <th>Location</th>
+                          <th>Type</th>
+                          <th>Layout</th>
+                          <th>Valuation</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {savedProperties.map((p) => (
+                          <tr key={p.id}>
+                            <td>
+                              <strong>{p.title}</strong>
+                            </td>
+                            <td>{p.location}</td>
+                            <td>{p.type}</td>
+                            <td>
+                              {p.beds} Beds • {p.baths} Baths • {p.area}
+                            </td>
+                            <td style={{ color: 'var(--gold)', fontWeight: 700 }}>{p.priceLabel}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           ) : (
             <div className="portal-empty-box">
               <Heart />
               <h3>Your shortlist is currently empty</h3>
-              <p>Click the heart icon on any residence across W Holdings to curate your comparison list.</p>
+              <p>Click the heart icon on any residence across W Holdings to build your comparison matrix.</p>
               <button type="button" className="button button-gold" onClick={onBackToSite}>
                 Explore Properties
               </button>
@@ -547,8 +711,8 @@ function ClientPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Private Viewings & Video Tours</h2>
-              <p>Schedule an exclusive walkthrough or manage upcoming appointments.</p>
+              <h2>Private Viewings &amp; 4K Video Tours</h2>
+              <p>Requests sync directly to the W Holdings Executive Admin Desk for confirmation.</p>
             </div>
           </div>
 
@@ -598,7 +762,7 @@ function ClientPortal({
                   onChange={(e) => setBooking({ ...booking, format: e.target.value })}
                 >
                   <option>Private In-Person Tour</option>
-                  <option>Live Architectural Video Walkthrough</option>
+                  <option>Live 4K Overseas Video Walkthrough</option>
                   <option>Advisor Portfolio Briefing</option>
                 </select>
               </label>
@@ -622,7 +786,7 @@ function ClientPortal({
                     <div className="portal-list-right">
                       <span
                         className={`status-pill ${
-                          apt.status === 'Confirmed'
+                          apt.status === 'Confirmed' || apt.status === 'Completed'
                             ? 'status-confirmed'
                             : apt.status === 'Cancelled'
                               ? 'status-cancelled'
@@ -631,7 +795,7 @@ function ClientPortal({
                       >
                         {apt.status}
                       </span>
-                      {apt.status !== 'Cancelled' && (
+                      {apt.status !== 'Cancelled' && apt.status !== 'Completed' && (
                         <button
                           type="button"
                           className="text-link-muted"
@@ -653,13 +817,25 @@ function ClientPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Escrow & Legal Document Vault</h2>
-              <p>Verified architectural dossiers, title summaries, and advisory agreements.</p>
+              <h2>Escrow &amp; Legal Document Vault</h2>
+              <p>Verified GDA NOC dossiers, Fard &amp; Khasra summaries, and escrow agreements.</p>
+            </div>
+            <div className="portal-filter-pills">
+              {docCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={docCategory === cat ? 'active' : ''}
+                  onClick={() => setDocCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
           </div>
           <div className="portal-panel">
             <div className="portal-list-cards">
-              {documents.map((doc) => (
+              {filteredDocs.map((doc) => (
                 <div key={doc.id} className="portal-list-card">
                   <div>
                     <strong>{doc.title}</strong>
@@ -672,7 +848,10 @@ function ClientPortal({
                     <button
                       type="button"
                       className="button button-outline"
-                      onClick={() => onToast(`Prepared "${doc.title}" for secure download.`)}
+                      onClick={() => {
+                        downloadDossierDoc(doc, user.name);
+                        onToast(`Downloaded verified dossier: "${doc.title}".`);
+                      }}
                     >
                       <Download style={{ width: '15px', height: '15px' }} /> Download
                     </button>
@@ -688,8 +867,8 @@ function ClientPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Client Financing Planner</h2>
-              <p>Estimate equity commitment and monthly financing for any listed residence.</p>
+              <h2>PKR Financing &amp; Galiyat Rental ROI Planner</h2>
+              <p>Model equity down payment, monthly installments, and seasonal holiday rental yield.</p>
             </div>
           </div>
           <div className="portal-panel portal-two-col">
@@ -723,11 +902,41 @@ function ClientPortal({
                   onChange={(e) => setDownPct(Number(e.target.value))}
                 />
               </label>
+              <label className="range-field">
+                <div>
+                  <span>Financing Tenure</span>
+                  <strong>{tenureYears} Years</strong>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="25"
+                  step="5"
+                  value={tenureYears}
+                  onChange={(e) => setTenureYears(Number(e.target.value))}
+                />
+              </label>
+              <label className="range-field">
+                <div>
+                  <span>Annual Financing Rate</span>
+                  <strong>{aprRate.toFixed(1)}%</strong>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="16"
+                  step="0.5"
+                  value={aprRate}
+                  onChange={(e) => setAprRate(Number(e.target.value))}
+                />
+              </label>
             </div>
             <div className="estimator-results" style={{ margin: 0 }}>
               <div className="estimator-result-head">
                 <DollarSign />
-                <span>25-Year Fixed Estimate (5.4% APR)</span>
+                <span>
+                  {tenureYears}-Year Installment ({aprRate.toFixed(1)}% APR)
+                </span>
               </div>
               <div className="estimator-big-num">
                 PKR {monthlyEst.toLocaleString()}
@@ -739,9 +948,15 @@ function ClientPortal({
                   <strong>{selectedCalcProp?.priceLabel}</strong>
                 </div>
                 <div>
-                  <span>Required Down Payment</span>
+                  <span>Required Equity ({downPct}%)</span>
                   <strong>
                     PKR {Math.round((selectedCalcProp?.price || 0) * (downPct / 100)).toLocaleString()}
+                  </strong>
+                </div>
+                <div>
+                  <span>Est. Holiday Rental Yield (8.8%)</span>
+                  <strong style={{ color: 'var(--gold)' }}>
+                    PKR {estAnnualYield.toLocaleString()}/yr
                   </strong>
                 </div>
               </div>
@@ -756,6 +971,7 @@ function ClientPortal({
 function AffiliatePortal({
   user,
   properties,
+  affiliates,
   affiliateReferrals,
   payoutHistory,
   affiliateRecord,
@@ -769,26 +985,52 @@ function AffiliatePortal({
   const [tab, setTab] = useState('overview');
   const [channel, setChannel] = useState('Private Network');
   const [copied, setCopied] = useState(false);
+  const [refQuery, setRefQuery] = useState('');
+  const [payoutMethod, setPayoutMethod] = useState('Bank IBFT / Wire •••• 4821');
   const [newRef, setNewRef] = useState({
     clientName: '',
+    clientPhone: '',
     propertyId: String(properties[0]?.id || 1),
     channel: 'Private Network',
   });
 
   const partnerCode = affiliateRecord?.code || 'WH-PARTNER-884';
   const commissionRate = affiliateRecord?.commissionRate || 3.5;
-  const referralUrl = `https://wholdings.real/?ref=${partnerCode}&src=${encodeURIComponent(
+  const baseOrigin = getBaseOrigin();
+  const referralUrl = `${baseOrigin}/?ref=${partnerCode}&src=${encodeURIComponent(
     channel.toLowerCase().replace(/\s+/g, '-')
   )}`;
 
-  const totalEarned = affiliateRecord?.totalEarned ?? 44800;
-  const pendingBalance = affiliateRecord?.pendingPayout ?? 12600;
+  const totalEarned = affiliateRecord?.totalEarned ?? 4480000;
+  const pendingBalance = affiliateRecord?.pendingPayout ?? 1260000;
+  const clicks = affiliateRecord?.clicks || 1420;
+  const convRate = clicks > 0 ? ((affiliateReferrals.length / clicks) * 100).toFixed(2) : '0.00';
   const maxChartEarning = Math.max(...monthlyAffiliateMetrics.map((m) => m.earnings));
 
-  const handleCopy = (text) => {
+  const selectedRefProp =
+    properties.find((p) => String(p.id) === String(newRef.propertyId)) || properties[0];
+  const previewCommission = Math.round(((selectedRefProp?.price || 0) * commissionRate) / 100);
+
+  const filteredReferrals = useMemo(() => {
+    if (!refQuery.trim()) return affiliateReferrals;
+    const q = refQuery.toLowerCase();
+    return affiliateReferrals.filter(
+      (r) =>
+        r.clientName.toLowerCase().includes(q) ||
+        r.propertyTitle.toLowerCase().includes(q) ||
+        r.stage.toLowerCase().includes(q)
+    );
+  }, [affiliateReferrals, refQuery]);
+
+  const sortedLeaderboard = useMemo(
+    () => [...(affiliates || [])].sort((a, b) => (b.totalEarned || 0) - (a.totalEarned || 0)),
+    [affiliates]
+  );
+
+  const handleCopy = (text, label = 'Referral tracking link copied to clipboard.') => {
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(true);
-    onToast('Referral tracking link copied to clipboard.');
+    onToast(label);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -798,22 +1040,26 @@ function AffiliatePortal({
     if (!prop || !newRef.clientName.trim()) return;
     onAddReferral({
       clientName: newRef.clientName.trim(),
+      clientPhone: newRef.clientPhone.trim(),
       propertyTitle: prop.title,
       dealValue: prop.price,
       commission: Math.round((prop.price * commissionRate) / 100),
       channel: newRef.channel,
       partnerCode,
     });
-    setNewRef({ ...newRef, clientName: '' });
+    setNewRef({ ...newRef, clientName: '', clientPhone: '' });
     setTab('referrals');
   };
 
   const navItems = [
     { id: 'overview', label: 'Partner Overview', icon: BarChart3 },
-    { id: 'links', label: 'Referral Links', icon: Link2 },
+    { id: 'links', label: 'Referral Links & Kit', icon: Link2 },
     { id: 'referrals', label: 'Client Pipeline', icon: Users, badge: affiliateReferrals.length },
-    { id: 'payouts', label: 'Commissions & Payouts', icon: Wallet },
+    { id: 'team', label: 'Team Leaderboard', icon: Trophy },
+    { id: 'payouts', label: 'Commissions & IBFT', icon: Wallet },
   ];
+
+  const tierProgressPct = commissionRate >= 5 ? 100 : commissionRate >= 3.5 ? 72 : 38;
 
   return (
     <PortalShell
@@ -830,14 +1076,23 @@ function AffiliatePortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Affiliate Partner Console</h2>
+              <h2>Affiliate Team Console</h2>
               <p>
-                Tier: <strong style={{ color: 'var(--gold)' }}>{affiliateRecord?.tier || 'Premier Partner'}</strong> ({commissionRate}% Brokerage Commission)
+                Tier: <strong style={{ color: 'var(--gold)' }}>{affiliateRecord?.tier || 'Premier Partner'}</strong> ({commissionRate}% Brokerage Commission) • Code: <code>{partnerCode}</code>
               </p>
             </div>
-            <button type="button" className="button button-gold" onClick={() => setTab('referrals')}>
-              <Plus /> Register Referral
-            </button>
+            <div className="portal-header-actions">
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => handleCopy(referralUrl)}
+              >
+                <Copy style={{ width: '14px', height: '14px' }} /> Copy Tracking Link
+              </button>
+              <button type="button" className="button button-gold" onClick={() => setTab('referrals')}>
+                <Plus /> Register Referral
+              </button>
+            </div>
           </div>
 
           <div className="portal-kpi-grid">
@@ -847,19 +1102,41 @@ function AffiliatePortal({
               <small>Verified closed commissions</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Available / Pending</span>
+              <span>Available to Withdraw</span>
               <strong>PKR {(pendingBalance / 1000000).toFixed(2)}M</strong>
               <small>Escrow release eligible</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Tracked Link Clicks</span>
-              <strong>{affiliateRecord?.clicks?.toLocaleString() || '1,420'}</strong>
-              <small>+18% vs prior 30 days</small>
+              <span>Link Clicks &amp; Conv.</span>
+              <strong>{clicks.toLocaleString()}</strong>
+              <small>{convRate}% lead conversion rate</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Active Referrals</span>
+              <span>Active Pipeline</span>
               <strong>{affiliateReferrals.length}</strong>
               <small>{affiliateReferrals.filter((r) => r.stage === 'Closed Won').length} Closed Won</small>
+            </div>
+          </div>
+
+          <div className="portal-panel">
+            <div className="portal-panel-head">
+              <div>
+                <h3>Executive Tier Progression</h3>
+                <small style={{ color: 'var(--muted)' }}>
+                  {commissionRate >= 5
+                    ? 'Maximum 5.0% Executive Brokerage Tier unlocked.'
+                    : `Close 2 more Galiyat villas this quarter to unlock 5.0% Executive Partner commission.`}
+                </small>
+              </div>
+              <span className="status-pill status-confirmed">{commissionRate}% Rate</span>
+            </div>
+            <div className="progress-track" style={{ height: '10px', marginTop: '8px' }}>
+              <motion.div
+                className="progress-fill"
+                initial={{ width: 0 }}
+                animate={{ width: `${tierProgressPct}%` }}
+                transition={{ duration: 0.7, ease }}
+              />
             </div>
           </div>
 
@@ -947,8 +1224,8 @@ function AffiliatePortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Referral Tracking Links</h2>
-              <p>Share campaign-tagged links or property-specific URLs with your network.</p>
+              <h2>Referral Tracking Links &amp; Share Kit</h2>
+              <p>Share campaign-tagged links or instant WhatsApp pitches with your buyer network.</p>
             </div>
           </div>
 
@@ -958,6 +1235,7 @@ function AffiliatePortal({
                 <span>Attribution Channel</span>
                 <select value={channel} onChange={(e) => setChannel(e.target.value)}>
                   <option>Private Network</option>
+                  <option>WhatsApp Broadcast</option>
                   <option>LinkedIn</option>
                   <option>Instagram</option>
                   <option>Email Campaign</option>
@@ -978,29 +1256,44 @@ function AffiliatePortal({
           </div>
 
           <div className="portal-panel">
-            <h3>Property-Specific Partner Links</h3>
+            <h3>Property-Specific Partner Links ({commissionRate}% Commission)</h3>
             <div className="portal-list-cards">
-              {properties.slice(0, 5).map((prop) => {
-                const propLink = `https://wholdings.real/?property=${prop.id}&ref=${partnerCode}`;
+              {properties.map((prop) => {
+                const propLink = `${baseOrigin}/?property=${prop.id}&ref=${partnerCode}`;
                 const estComm = Math.round((prop.price * commissionRate) / 100);
+                const waShare = `https://wa.me/?text=${encodeURIComponent(
+                  `Exclusive Galiyat Listing via W Holdings: ${prop.title} in ${prop.location} (${prop.beds} Beds, ${prop.area}) — ${prop.priceLabel}. Explore full dossier: ${propLink}`
+                )}`;
                 return (
                   <div key={prop.id} className="portal-list-card">
                     <div>
                       <strong>{prop.title}</strong>
                       <span>
                         {prop.location} • {prop.priceLabel} • Est. Commission:{' '}
-                        <em style={{ color: 'var(--gold)', fontStyle: 'normal' }}>
+                        <em style={{ color: 'var(--gold)', fontStyle: 'normal', fontWeight: 700 }}>
                           PKR {estComm.toLocaleString()}
                         </em>
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="button button-outline"
-                      onClick={() => handleCopy(propLink)}
-                    >
-                      <Copy style={{ width: '14px', height: '14px' }} /> Copy Link
-                    </button>
+                    <div className="portal-inline-btns">
+                      <a
+                        href={waShare}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="button button-gold"
+                        style={{ minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }}
+                      >
+                        <Share2 style={{ width: '13px', height: '13px' }} /> WhatsApp Pitch
+                      </a>
+                      <button
+                        type="button"
+                        className="button button-outline"
+                        style={{ minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }}
+                        onClick={() => handleCopy(propLink, `Copied link for ${prop.title}`)}
+                      >
+                        <Copy style={{ width: '13px', height: '13px' }} /> Copy
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -1014,7 +1307,7 @@ function AffiliatePortal({
           <div className="portal-page-header">
             <div>
               <h2>Client Referrals Pipeline</h2>
-              <p>Register warm buyer introductions directly with our brokerage desk.</p>
+              <p>Register warm buyer introductions directly into the W Holdings Executive Admin CRM.</p>
             </div>
           </div>
 
@@ -1027,7 +1320,15 @@ function AffiliatePortal({
                   required
                   value={newRef.clientName}
                   onChange={(e) => setNewRef({ ...newRef, clientName: e.target.value })}
-                  placeholder="e.g. Julian Ashford"
+                  placeholder="e.g. Tariq Mehmood"
+                />
+              </label>
+              <label>
+                <span>Client Phone / WhatsApp</span>
+                <input
+                  value={newRef.clientPhone}
+                  onChange={(e) => setNewRef({ ...newRef, clientPhone: e.target.value })}
+                  placeholder="+92 300 0000000"
                 />
               </label>
               <label>
@@ -1050,18 +1351,34 @@ function AffiliatePortal({
                   onChange={(e) => setNewRef({ ...newRef, channel: e.target.value })}
                 >
                   <option>Private Network</option>
+                  <option>WhatsApp Broadcast</option>
                   <option>LinkedIn</option>
                   <option>Email Intro</option>
                   <option>Family Office</option>
                 </select>
               </label>
+              <div className="portal-commission-preview">
+                <span>Estimated Partner Payout ({commissionRate}%)</span>
+                <strong>PKR {previewCommission.toLocaleString()}</strong>
+              </div>
               <button type="submit" className="button button-gold">
                 Register Referral Lead
               </button>
             </form>
 
             <div className="portal-panel">
-              <h3>All Attributed Referrals</h3>
+              <div className="portal-panel-head">
+                <h3>All Attributed Referrals ({filteredReferrals.length})</h3>
+                <div className="catalog-search-box" style={{ maxWidth: '210px' }}>
+                  <Search />
+                  <input
+                    type="text"
+                    value={refQuery}
+                    onChange={(e) => setRefQuery(e.target.value)}
+                    placeholder="Search client..."
+                  />
+                </div>
+              </div>
               <div className="portal-table-wrap">
                 <table className="portal-table">
                   <thead>
@@ -1073,14 +1390,16 @@ function AffiliatePortal({
                     </tr>
                   </thead>
                   <tbody>
-                    {affiliateReferrals.map((r) => (
+                    {filteredReferrals.map((r) => (
                       <tr key={r.id}>
                         <td>
                           <strong>{r.clientName}</strong>
                           <small>{r.date}</small>
                         </td>
                         <td>{r.propertyTitle}</td>
-                        <td style={{ color: 'var(--gold)' }}>PKR {r.commission.toLocaleString()}</td>
+                        <td style={{ color: 'var(--gold)', fontWeight: 600 }}>
+                          PKR {r.commission.toLocaleString()}
+                        </td>
                         <td>
                           <span className="status-pill status-progress">{r.stage}</span>
                         </td>
@@ -1094,24 +1413,122 @@ function AffiliatePortal({
         </div>
       )}
 
+      {tab === 'team' && (
+        <div className="portal-section-stack">
+          <div className="portal-page-header">
+            <div>
+              <h2>Affiliate Team Leaderboard &amp; Commission Tiers</h2>
+              <p>Top performing real estate partners across Islamabad, Lahore, Karachi, and Nathia Gali.</p>
+            </div>
+          </div>
+
+          <div className="portal-tier-grid">
+            {[
+              { tier: 'Associate Partner', rate: '2.5%', req: '0 – 3 Closed Estates', desc: 'Instant referral links, tracked CRM attribution, and IBFT payout access.' },
+              { tier: 'Premier Partner', rate: '3.5%', req: '4 – 8 Closed Estates', desc: 'Priority Nathia Gali tour allocation, dedicated advisor desk, and co-branded briefs.' },
+              { tier: 'Executive Partner', rate: '5.0%', req: '9+ Closed Estates', desc: 'Maximum brokerage commission, off-market ridge inventory access, and quarterly bonuses.' },
+            ].map((item) => (
+              <div key={item.tier} className="portal-kpi-card">
+                <span>{item.req}</span>
+                <strong>{item.rate}</strong>
+                <em style={{ color: 'var(--gold-light)', fontStyle: 'normal', fontSize: '13px', fontWeight: 700 }}>
+                  {item.tier}
+                </em>
+                <small>{item.desc}</small>
+              </div>
+            ))}
+          </div>
+
+          <div className="portal-panel">
+            <h3>Company Partner Rankings</h3>
+            <div className="portal-table-wrap">
+              <table className="portal-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Partner &amp; Firm</th>
+                    <th>Tier</th>
+                    <th>Leads / Closed</th>
+                    <th>Total Earned</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedLeaderboard.map((p, idx) => (
+                    <tr key={p.id}>
+                      <td>
+                        <strong style={{ color: idx === 0 ? 'var(--gold)' : '#f7f4ec' }}>
+                          #{idx + 1}
+                        </strong>
+                      </td>
+                      <td>
+                        <strong>{p.name}</strong>
+                        <small>{p.company}</small>
+                      </td>
+                      <td>
+                        <span className="status-pill status-progress">
+                          {p.tier} ({p.commissionRate}%)
+                        </span>
+                      </td>
+                      <td>
+                        {p.referrals} leads • {p.closedDeals} closed
+                      </td>
+                      <td style={{ color: 'var(--gold)', fontWeight: 700 }}>
+                        PKR {(p.totalEarned || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {tab === 'payouts' && (
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Commissions & Wire Payouts</h2>
-              <p>Track cleared commissions and request disbursement to your verified account.</p>
+              <h2>Commissions &amp; IBFT Wire Payouts</h2>
+              <p>Track cleared commissions and request instant disbursement to your verified bank account.</p>
             </div>
-            <button
-              type="button"
-              className="button button-gold"
-              disabled={pendingBalance <= 0}
-              onClick={() => onRequestPayout(pendingBalance)}
-            >
-              <ArrowUpRight /> Request Payout (PKR {pendingBalance.toLocaleString()})
-            </button>
+            <div className="portal-header-actions">
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => {
+                  downloadCsv(
+                    'wholdings-affiliate-payouts.csv',
+                    ['Payout ID', 'Date', 'Method', 'Reference', 'Amount (PKR)', 'Status'],
+                    payoutHistory.map((p) => [p.id, p.date, p.method, p.reference, p.amount, p.status])
+                  );
+                  onToast('Exported affiliate payout statement CSV.');
+                }}
+              >
+                <FileSpreadsheet style={{ width: '15px', height: '15px' }} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="button button-gold"
+                disabled={pendingBalance <= 0}
+                onClick={() => onRequestPayout(pendingBalance, payoutMethod)}
+              >
+                <ArrowUpRight /> Request Payout (PKR {pendingBalance.toLocaleString()})
+              </button>
+            </div>
           </div>
 
           <div className="portal-panel">
+            <label style={{ display: 'grid', gap: '6px', maxWidth: '420px', marginBottom: '18px' }}>
+              <span style={{ fontSize: '12px', color: 'var(--gold-light)', fontWeight: 600 }}>
+                Verified Disbursement Account (IBFT / Wire)
+              </span>
+              <select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value)}>
+                <option>Bank IBFT / Wire •••• 4821 (HBL Premier)</option>
+                <option>Meezan Bank IBAN •••• 9104</option>
+                <option>Standard Chartered Priority •••• 3318</option>
+              </select>
+            </label>
+
             <h3>Payout Ledger</h3>
             <div className="portal-table-wrap">
               <table className="portal-table">
@@ -1160,35 +1577,61 @@ function AdminPortal({
   user,
   properties,
   leads,
+  appointments,
   affiliates,
   payoutHistory,
   onAddProperty,
+  onEditProperty,
   onUpdatePropertyStatus,
   onDeleteProperty,
+  onRecordLead,
   onUpdateLeadStatus,
   onUpdateLeadAdvisor,
+  onUpdateAppointmentStatus,
+  onAddAffiliate,
   onUpdateAffiliateTier,
   onApprovePayout,
+  onToast,
   onSwitchRole,
   onLogout,
   onBackToSite,
 }) {
   const [tab, setTab] = useState('overview');
   const [leadFilter, setLeadFilter] = useState('All');
+  const [leadQuery, setLeadQuery] = useState('');
   const [propQuery, setPropQuery] = useState('');
+  const [propStatusFilter, setPropStatusFilter] = useState('All');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingProp, setEditingProp] = useState(null);
+  const [showAddLead, setShowAddLead] = useState(false);
+  const [showAddPartner, setShowAddPartner] = useState(false);
+
   const [newProp, setNewProp] = useState({
     title: '',
-    location: '',
+    location: 'Nathia Gali',
     price: '38000000',
     status: 'For Sale',
     type: 'Villa',
     beds: '4',
     baths: '4',
-    area: '3,800 sqft',
+    area: '3800 Sq Ft',
     image: imageLibraryOptions[0].url,
     description:
-      'Architectural luxury residence with private pool terrace, custom finishes, and panoramic views.',
+      'Architectural luxury mountain residence with insulated glazing, cedar decks, and panoramic Galiyat views.',
+  });
+
+  const [manualLead, setManualLead] = useState({
+    clientName: '',
+    phone: '',
+    email: '',
+    propertyTitle: properties[0]?.title || 'Luxury Mountain Villa',
+    notes: '',
+  });
+
+  const [newPartner, setNewPartner] = useState({
+    name: '',
+    company: '',
+    commissionRate: 3.5,
   });
 
   const totalPortfolioValue = useMemo(
@@ -1200,19 +1643,39 @@ function AdminPortal({
   );
 
   const pendingPayoutsCount = payoutHistory.filter((p) => p.status !== 'Paid').length;
+  const pendingToursCount = (appointments || []).filter(
+    (a) => a.status === 'Pending Confirmation'
+  ).length;
 
   const filteredLeads = useMemo(() => {
-    if (leadFilter === 'All') return leads;
-    return leads.filter((l) => l.status === leadFilter);
-  }, [leads, leadFilter]);
+    return leads.filter((l) => {
+      if (leadFilter !== 'All' && l.status !== leadFilter) return false;
+      if (leadQuery.trim()) {
+        const q = leadQuery.toLowerCase();
+        return (
+          l.clientName.toLowerCase().includes(q) ||
+          (l.phone || '').toLowerCase().includes(q) ||
+          (l.propertyTitle || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [leads, leadFilter, leadQuery]);
 
   const filteredProperties = useMemo(() => {
-    if (!propQuery.trim()) return properties;
-    const q = propQuery.toLowerCase();
-    return properties.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q)
-    );
-  }, [properties, propQuery]);
+    return properties.filter((p) => {
+      if (propStatusFilter !== 'All' && p.status !== propStatusFilter) return false;
+      if (propQuery.trim()) {
+        const q = propQuery.toLowerCase();
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.location.toLowerCase().includes(q) ||
+          p.type.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [properties, propQuery, propStatusFilter]);
 
   const handleCreateProperty = (e) => {
     e.preventDefault();
@@ -1224,22 +1687,63 @@ function AdminPortal({
     onAddProperty({
       title: newProp.title.trim(),
       location: newProp.location.trim(),
+      fullLocation: `${newProp.location.trim()}, Galiyat, Pakistan`,
       price: numericPrice,
       priceLabel,
       status: newProp.status,
       type: newProp.type,
       beds: Number(newProp.beds) || 3,
       baths: Number(newProp.baths) || 2,
-      area: newProp.area.trim() || '2,500 sqft',
+      area: newProp.area.trim() || '2500 Sq Ft',
       image: newProp.image,
       description: newProp.description.trim(),
     });
     setShowAddForm(false);
-    setNewProp({
-      ...newProp,
-      title: '',
-      location: '',
+    setNewProp({ ...newProp, title: '' });
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editingProp) return;
+    const numericPrice = Math.max(500, Number(editingProp.price) || 0);
+    const priceLabel =
+      editingProp.status === 'For Rent'
+        ? `PKR ${numericPrice.toLocaleString()}/mo`
+        : `PKR ${numericPrice.toLocaleString()}`;
+    onEditProperty(editingProp.id, {
+      ...editingProp,
+      price: numericPrice,
+      priceLabel,
+      beds: Number(editingProp.beds) || 3,
+      baths: Number(editingProp.baths) || 2,
     });
+    setEditingProp(null);
+  };
+
+  const handleCreateManualLead = (e) => {
+    e.preventDefault();
+    if (!manualLead.clientName.trim()) return;
+    onRecordLead({
+      ...manualLead,
+      source: 'Admin CRM Manual Entry',
+      interest: 'Direct Brokerage Desk',
+    });
+    setManualLead({
+      clientName: '',
+      phone: '',
+      email: '',
+      propertyTitle: properties[0]?.title || 'Luxury Mountain Villa',
+      notes: '',
+    });
+    setShowAddLead(false);
+  };
+
+  const handleCreatePartner = (e) => {
+    e.preventDefault();
+    if (!newPartner.name.trim()) return;
+    onAddAffiliate(newPartner);
+    setNewPartner({ name: '', company: '', commissionRate: 3.5 });
+    setShowAddPartner(false);
   };
 
   const navItems = [
@@ -1247,12 +1751,26 @@ function AdminPortal({
     { id: 'inventory', label: 'Property Inventory', icon: Building2, badge: properties.length },
     { id: 'leads', label: 'Client Leads CRM', icon: ClipboardCheck, badge: leads.length },
     {
+      id: 'tours',
+      label: 'Site Tours & Viewings',
+      icon: Calendar,
+      badge: pendingToursCount > 0 ? pendingToursCount : (appointments || []).length,
+    },
+    {
       id: 'affiliates',
-      label: 'Affiliates & Payouts',
+      label: 'Affiliate Team & Payouts',
       icon: Users,
       badge: pendingPayoutsCount > 0 ? pendingPayoutsCount : undefined,
     },
   ];
+
+  const zoneSummary = ['Nathia Gali', 'Dunga Gali', 'Ayubia', 'Changla Gali'].map((zone) => {
+    const zProps = properties.filter((p) => p.location.toLowerCase().includes(zone.toLowerCase()));
+    const zVal = zProps
+      .filter((p) => p.status === 'For Sale')
+      .reduce((s, p) => s + Number(p.price || 0), 0);
+    return { zone, count: zProps.length, value: zVal };
+  });
 
   return (
     <PortalShell
@@ -1269,41 +1787,46 @@ function AdminPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Executive Operations Suite</h2>
-              <p>Live inventory valuation, incoming client inquiries, and partner commission governance.</p>
+              <h2>Executive Operations Command</h2>
+              <p>Real-time portfolio valuation, incoming CRM inquiries, site tour approvals, and affiliate governance.</p>
             </div>
-            <button
-              type="button"
-              className="button button-gold"
-              onClick={() => {
-                setTab('inventory');
-                setShowAddForm(true);
-              }}
-            >
-              <Plus /> Add Listing
-            </button>
+            <div className="portal-header-actions">
+              <button type="button" className="button button-outline" onClick={() => setTab('tours')}>
+                <Calendar /> Tours ({pendingToursCount} Pending)
+              </button>
+              <button
+                type="button"
+                className="button button-gold"
+                onClick={() => {
+                  setTab('inventory');
+                  setShowAddForm(true);
+                }}
+              >
+                <Plus /> Add Listing
+              </button>
+            </div>
           </div>
 
           <div className="portal-kpi-grid">
             <div className="portal-kpi-card">
               <span>Active Sale Portfolio</span>
               <strong>PKR {(totalPortfolioValue / 1000000).toFixed(1)}M</strong>
-              <small>{properties.length} total listings live</small>
+              <small>{properties.length} live Galiyat listings</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Client Leads</span>
+              <span>Client Leads CRM</span>
               <strong>{leads.length}</strong>
-              <small>{leads.filter((l) => l.status === 'New').length} awaiting response</small>
+              <small>{leads.filter((l) => l.status === 'New').length} new awaiting follow-up</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Active Affiliates</span>
-              <strong>{affiliates.length}</strong>
-              <small>Verified referral partners</small>
+              <span>Site Viewings</span>
+              <strong>{(appointments || []).length}</strong>
+              <small>{pendingToursCount} pending confirmation</small>
             </div>
             <div className="portal-kpi-card">
-              <span>Pending Payouts</span>
+              <span>Affiliate Payouts</span>
               <strong>{pendingPayoutsCount}</strong>
-              <small>Requires executive sign-off</small>
+              <small>{affiliates.length} verified partners active</small>
             </div>
           </div>
 
@@ -1311,8 +1834,9 @@ function AdminPortal({
             <div className="portal-panel">
               <div className="portal-panel-head">
                 <h3>Portfolio Mix by Asset Type</h3>
+                <span className="status-pill status-confirmed">100% Live</span>
               </div>
-              {['Villa', 'House', 'Apartment'].map((type) => {
+              {['Villa', 'Cottage', 'House', 'Apartment'].map((type) => {
                 const count = properties.filter((p) => p.type === type).length;
                 const pct = properties.length ? Math.round((count / properties.length) * 100) : 0;
                 return (
@@ -1328,7 +1852,7 @@ function AdminPortal({
                         className="progress-fill"
                         initial={{ width: 0 }}
                         animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.7, ease }}
+                        transition={{ duration: 0.6, ease }}
                       />
                     </div>
                   </div>
@@ -1338,24 +1862,46 @@ function AdminPortal({
 
             <div className="portal-panel">
               <div className="portal-panel-head">
-                <h3>Latest Incoming Inquiries</h3>
-                <button type="button" className="text-link-gold" onClick={() => setTab('leads')}>
-                  Open CRM
+                <h3>Regional Valuation by Galiyat Hub</h3>
+                <button type="button" className="text-link-gold" onClick={() => setTab('inventory')}>
+                  Manage Inventory
                 </button>
               </div>
               <div className="portal-list-cards">
-                {leads.slice(0, 3).map((lead) => (
-                  <div key={lead.id} className="portal-list-card">
+                {zoneSummary.map((z) => (
+                  <div key={z.zone} className="portal-list-card">
                     <div>
-                      <strong>{lead.clientName}</strong>
-                      <span>
-                        {lead.propertyTitle} • {lead.source}
-                      </span>
+                      <strong>{z.zone}</strong>
+                      <span>{z.count} active estates in portfolio</span>
                     </div>
-                    <span className="status-pill status-progress">{lead.status}</span>
+                    <strong style={{ color: 'var(--gold)', fontSize: '13.5px' }}>
+                      PKR {(z.value / 1000000).toFixed(1)}M
+                    </strong>
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="portal-panel">
+            <div className="portal-panel-head">
+              <h3>Latest Incoming Client Inquiries</h3>
+              <button type="button" className="text-link-gold" onClick={() => setTab('leads')}>
+                Open Full CRM
+              </button>
+            </div>
+            <div className="portal-list-cards">
+              {leads.slice(0, 4).map((lead) => (
+                <div key={lead.id} className="portal-list-card">
+                  <div>
+                    <strong>{lead.clientName}</strong>
+                    <span>
+                      {lead.propertyTitle} • {lead.source} • Advisor: {lead.advisor}
+                    </span>
+                  </div>
+                  <span className="status-pill status-progress">{lead.status}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -1366,18 +1912,123 @@ function AdminPortal({
           <div className="portal-page-header">
             <div>
               <h2>Property Inventory Manager</h2>
-              <p>Changes made here sync immediately with the live website catalog.</p>
+              <p>Create, edit, update status, or export — all changes sync live to the public website.</p>
             </div>
-            <button
-              type="button"
-              className="button button-gold"
-              onClick={() => setShowAddForm((v) => !v)}
-            >
-              <Plus /> {showAddForm ? 'Close Form' : 'New Residence'}
-            </button>
+            <div className="portal-header-actions">
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => {
+                  downloadCsv(
+                    'wholdings-inventory.csv',
+                    ['ID', 'Title', 'Location', 'Type', 'Status', 'Price (PKR)', 'Beds', 'Baths', 'Area'],
+                    properties.map((p) => [p.id, p.title, p.location, p.type, p.status, p.price, p.beds, p.baths, p.area])
+                  );
+                  onToast('Exported live property inventory CSV.');
+                }}
+              >
+                <FileSpreadsheet style={{ width: '15px', height: '15px' }} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="button button-gold"
+                onClick={() => {
+                  setEditingProp(null);
+                  setShowAddForm((v) => !v);
+                }}
+              >
+                <Plus /> {showAddForm ? 'Close Form' : 'New Residence'}
+              </button>
+            </div>
           </div>
 
           <AnimatePresence>
+            {editingProp && (
+              <motion.form
+                className="portal-panel portal-form"
+                onSubmit={handleSaveEdit}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.22, ease }}
+              >
+                <div className="portal-panel-head">
+                  <h3>Edit Listing: {editingProp.title}</h3>
+                  <button
+                    type="button"
+                    className="text-link-muted"
+                    onClick={() => setEditingProp(null)}
+                  >
+                    <X style={{ width: '16px', height: '16px' }} />
+                  </button>
+                </div>
+                <div className="form-two-col">
+                  <label>
+                    <span>Residence Title</span>
+                    <input
+                      required
+                      value={editingProp.title}
+                      onChange={(e) => setEditingProp({ ...editingProp, title: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span>Location</span>
+                    <select
+                      value={editingProp.location}
+                      onChange={(e) => setEditingProp({ ...editingProp, location: e.target.value })}
+                    >
+                      <option value="Nathia Gali">Nathia Gali</option>
+                      <option value="Dunga Gali">Dunga Gali</option>
+                      <option value="Ayubia">Ayubia</option>
+                      <option value="Changla Gali">Changla Gali</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="form-four-col">
+                  <label>
+                    <span>Price (PKR)</span>
+                    <input
+                      type="number"
+                      required
+                      value={editingProp.price}
+                      onChange={(e) => setEditingProp({ ...editingProp, price: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span>Bedrooms</span>
+                    <input
+                      type="number"
+                      value={editingProp.beds}
+                      onChange={(e) => setEditingProp({ ...editingProp, beds: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span>Bathrooms</span>
+                    <input
+                      type="number"
+                      value={editingProp.baths}
+                      onChange={(e) => setEditingProp({ ...editingProp, baths: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span>Covered Area</span>
+                    <input
+                      value={editingProp.area}
+                      onChange={(e) => setEditingProp({ ...editingProp, area: e.target.value })}
+                    />
+                  </label>
+                </div>
+                <div className="portal-inline-btns">
+                  <button type="submit" className="button button-gold">
+                    Save Changes Live
+                  </button>
+                  <button type="button" className="button button-outline" onClick={() => setEditingProp(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </motion.form>
+            )}
+
             {showAddForm && (
               <motion.form
                 className="portal-panel portal-form"
@@ -1399,13 +2050,16 @@ function AdminPortal({
                     />
                   </label>
                   <label>
-                    <span>Location (Nathia Gali / Pakistan)</span>
-                    <input
-                      required
+                    <span>Location Hub</span>
+                    <select
                       value={newProp.location}
                       onChange={(e) => setNewProp({ ...newProp, location: e.target.value })}
-                      placeholder="e.g. Nathia Gali, Pakistan"
-                    />
+                    >
+                      <option value="Nathia Gali">Nathia Gali</option>
+                      <option value="Dunga Gali">Dunga Gali</option>
+                      <option value="Ayubia">Ayubia</option>
+                      <option value="Changla Gali">Changla Gali</option>
+                    </select>
                   </label>
                 </div>
                 <div className="form-three-col">
@@ -1468,7 +2122,7 @@ function AdminPortal({
                     <input
                       value={newProp.area}
                       onChange={(e) => setNewProp({ ...newProp, area: e.target.value })}
-                      placeholder="3,800 sqft"
+                      placeholder="3800 Sq Ft"
                     />
                   </label>
                   <label>
@@ -1501,15 +2155,27 @@ function AdminPortal({
           </AnimatePresence>
 
           <div className="portal-panel">
-            <div className="portal-panel-head">
-              <div className="catalog-search-box" style={{ maxWidth: '340px' }}>
+            <div className="portal-panel-head" style={{ flexWrap: 'wrap', gap: '12px' }}>
+              <div className="catalog-search-box" style={{ maxWidth: '300px' }}>
                 <Search />
                 <input
                   type="text"
                   value={propQuery}
                   onChange={(e) => setPropQuery(e.target.value)}
-                  placeholder="Filter inventory..."
+                  placeholder="Search residence or hub..."
                 />
+              </div>
+              <div className="portal-filter-pills">
+                {['All', 'For Sale', 'For Rent', 'Sold'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={propStatusFilter === st ? 'active' : ''}
+                    onClick={() => setPropStatusFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -1522,7 +2188,7 @@ function AdminPortal({
                     <th>Price</th>
                     <th>Specs</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1530,7 +2196,7 @@ function AdminPortal({
                     <tr key={prop.id}>
                       <td>
                         <div className="table-prop-cell">
-                          <img src={prop.image} alt={prop.title} />
+                          <img src={prop.image} alt={prop.title} loading="lazy" decoding="async" />
                           <div>
                             <strong>{prop.title}</strong>
                             <small>{prop.location}</small>
@@ -1554,14 +2220,27 @@ function AdminPortal({
                         </select>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className="icon-danger-btn"
-                          title="Remove listing"
-                          onClick={() => onDeleteProperty(prop.id)}
-                        >
-                          <Trash2 />
-                        </button>
+                        <div className="portal-inline-btns">
+                          <button
+                            type="button"
+                            className="icon-edit-btn"
+                            title="Edit listing"
+                            onClick={() => {
+                              setShowAddForm(false);
+                              setEditingProp({ ...prop });
+                            }}
+                          >
+                            <Edit3 />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-danger-btn"
+                            title="Remove listing"
+                            onClick={() => onDeleteProperty(prop.id)}
+                          >
+                            <Trash2 />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1576,24 +2255,117 @@ function AdminPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Client Leads & Tour Requests</h2>
-              <p>Inquiries from Contact page, Consultation modal, and Client Portal appear here.</p>
+              <h2>Client Leads &amp; Inquiries CRM</h2>
+              <p>All website inquiries, consultation requests, and affiliate buyer referrals in one pipeline.</p>
             </div>
-            <div className="portal-filter-pills">
-              {['All', 'New', 'Contacted', 'Tour Scheduled', 'Negotiating', 'Closed'].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  className={leadFilter === st ? 'active' : ''}
-                  onClick={() => setLeadFilter(st)}
-                >
-                  {st}
-                </button>
-              ))}
+            <div className="portal-header-actions">
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => {
+                  downloadCsv(
+                    'wholdings-leads-crm.csv',
+                    ['ID', 'Client', 'Phone', 'Email', 'Property', 'Advisor', 'Source', 'Status', 'Date'],
+                    leads.map((l) => [l.id, l.clientName, l.phone, l.email, l.propertyTitle, l.advisor, l.source, l.status, l.date])
+                  );
+                  onToast('Exported Client Leads CRM CSV.');
+                }}
+              >
+                <FileSpreadsheet style={{ width: '15px', height: '15px' }} /> Export CSV
+              </button>
+              <button
+                type="button"
+                className="button button-gold"
+                onClick={() => setShowAddLead((v) => !v)}
+              >
+                <Plus /> {showAddLead ? 'Close' : 'Add Lead'}
+              </button>
             </div>
           </div>
 
+          <AnimatePresence>
+            {showAddLead && (
+              <motion.form
+                className="portal-panel portal-form"
+                onSubmit={handleCreateManualLead}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+              >
+                <h3>Log Walk-in / Direct Call Client Lead</h3>
+                <div className="form-three-col">
+                  <label>
+                    <span>Client Name</span>
+                    <input
+                      required
+                      value={manualLead.clientName}
+                      onChange={(e) => setManualLead({ ...manualLead, clientName: e.target.value })}
+                      placeholder="Full name"
+                    />
+                  </label>
+                  <label>
+                    <span>Phone / WhatsApp</span>
+                    <input
+                      required
+                      value={manualLead.phone}
+                      onChange={(e) => setManualLead({ ...manualLead, phone: e.target.value })}
+                      placeholder="+92 300 0000000"
+                    />
+                  </label>
+                  <label>
+                    <span>Target Estate</span>
+                    <select
+                      value={manualLead.propertyTitle}
+                      onChange={(e) => setManualLead({ ...manualLead, propertyTitle: e.target.value })}
+                    >
+                      {properties.map((p) => (
+                        <option key={p.id} value={p.title}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Advisor Notes</span>
+                  <input
+                    value={manualLead.notes}
+                    onChange={(e) => setManualLead({ ...manualLead, notes: e.target.value })}
+                    placeholder="Budget, preferred visit date, overseas buyer notes..."
+                  />
+                </label>
+                <button type="submit" className="button button-gold">
+                  Save Lead to CRM
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+
           <div className="portal-panel">
+            <div className="portal-panel-head" style={{ flexWrap: 'wrap', gap: '12px' }}>
+              <div className="catalog-search-box" style={{ maxWidth: '280px' }}>
+                <Search />
+                <input
+                  type="text"
+                  value={leadQuery}
+                  onChange={(e) => setLeadQuery(e.target.value)}
+                  placeholder="Search client, phone, estate..."
+                />
+              </div>
+              <div className="portal-filter-pills">
+                {['All', 'New', 'Contacted', 'Tour Scheduled', 'Negotiating', 'Closed'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={leadFilter === st ? 'active' : ''}
+                    onClick={() => setLeadFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="portal-table-wrap">
               <table className="portal-table">
                 <thead>
@@ -1603,42 +2375,138 @@ function AdminPortal({
                     <th>Source</th>
                     <th>Advisor</th>
                     <th>Status</th>
+                    <th>Contact</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredLeads.map((lead) => (
-                    <tr key={lead.id}>
+                  {filteredLeads.map((lead) => {
+                    const cleanPhone = (lead.phone || '+923146801274').replace(/[^\d+]/g, '');
+                    return (
+                      <tr key={lead.id}>
+                        <td>
+                          <strong>{lead.clientName}</strong>
+                          <small>{lead.phone}</small>
+                        </td>
+                        <td>
+                          <strong>{lead.propertyTitle}</strong>
+                          <small>{lead.notes}</small>
+                        </td>
+                        <td>{lead.source}</td>
+                        <td>
+                          <select
+                            className="inline-status-select"
+                            value={lead.advisor}
+                            onChange={(e) => onUpdateLeadAdvisor(lead.id, e.target.value)}
+                          >
+                            <option>Hamza Tariq</option>
+                            <option>Ayesha Khan</option>
+                            <option>Zain Alvi</option>
+                          </select>
+                        </td>
+                        <td>
+                          <select
+                            className="inline-status-select"
+                            value={lead.status}
+                            onChange={(e) => onUpdateLeadStatus(lead.id, e.target.value)}
+                          >
+                            <option>New</option>
+                            <option>Contacted</option>
+                            <option>Tour Scheduled</option>
+                            <option>Negotiating</option>
+                            <option>Closed</option>
+                          </select>
+                        </td>
+                        <td>
+                          <div className="portal-inline-btns">
+                            <a
+                              className="icon-edit-btn"
+                              href={`tel:${cleanPhone}`}
+                              title="Call client"
+                            >
+                              <Phone />
+                            </a>
+                            <a
+                              className="icon-edit-btn"
+                              href={`https://wa.me/${cleanPhone.replace('+', '')}?text=${encodeURIComponent(
+                                `Assalam-o-Alaikum ${lead.clientName}, W Holdings Nathia Gali Advisory Desk following up regarding ${lead.propertyTitle}.`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="WhatsApp client"
+                            >
+                              <MessageCircle />
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'tours' && (
+        <div className="portal-section-stack">
+          <div className="portal-page-header">
+            <div>
+              <h2>Site Tours &amp; Private Viewings Desk</h2>
+              <p>Confirm or complete viewings booked by clients — status updates appear live in Client Portal.</p>
+            </div>
+          </div>
+
+          <div className="portal-panel">
+            <div className="portal-table-wrap">
+              <table className="portal-table">
+                <thead>
+                  <tr>
+                    <th>Tour ID</th>
+                    <th>Residence &amp; Hub</th>
+                    <th>Date &amp; Time</th>
+                    <th>Format</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(appointments || []).map((apt) => (
+                    <tr key={apt.id}>
                       <td>
-                        <strong>{lead.clientName}</strong>
-                        <small>{lead.phone}</small>
+                        <code>{apt.id}</code>
                       </td>
                       <td>
-                        <strong>{lead.propertyTitle}</strong>
-                        <small>{lead.notes}</small>
+                        <strong>{apt.propertyTitle}</strong>
+                        <small>{apt.location}</small>
                       </td>
-                      <td>{lead.source}</td>
+                      <td>
+                        {apt.date} • {apt.time}
+                      </td>
+                      <td>{apt.format}</td>
+                      <td>
+                        <span
+                          className={`status-pill ${
+                            apt.status === 'Confirmed' || apt.status === 'Completed'
+                              ? 'status-confirmed'
+                              : apt.status === 'Cancelled'
+                                ? 'status-cancelled'
+                                : 'status-pending'
+                          }`}
+                        >
+                          {apt.status}
+                        </span>
+                      </td>
                       <td>
                         <select
                           className="inline-status-select"
-                          value={lead.advisor}
-                          onChange={(e) => onUpdateLeadAdvisor(lead.id, e.target.value)}
+                          value={apt.status}
+                          onChange={(e) => onUpdateAppointmentStatus(apt.id, e.target.value)}
                         >
-                          <option>Hamza Tariq</option>
-                          <option>Ayesha Khan</option>
-                          <option>Zain Alvi</option>
-                        </select>
-                      </td>
-                      <td>
-                        <select
-                          className="inline-status-select"
-                          value={lead.status}
-                          onChange={(e) => onUpdateLeadStatus(lead.id, e.target.value)}
-                        >
-                          <option>New</option>
-                          <option>Contacted</option>
-                          <option>Tour Scheduled</option>
-                          <option>Negotiating</option>
-                          <option>Closed</option>
+                          <option value="Pending Confirmation">Pending Confirmation</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Completed">Completed</option>
+                          <option value="Cancelled">Cancelled</option>
                         </select>
                       </td>
                     </tr>
@@ -1654,13 +2522,70 @@ function AdminPortal({
         <div className="portal-section-stack">
           <div className="portal-page-header">
             <div>
-              <h2>Affiliate Network & Commission Approvals</h2>
-              <p>Adjust partner commission rates and approve requested wire disbursements.</p>
+              <h2>Affiliate Team &amp; Commission Approvals</h2>
+              <p>Onboard new affiliate partners, adjust brokerage commission tiers, and approve IBFT payouts.</p>
             </div>
+            <button
+              type="button"
+              className="button button-gold"
+              onClick={() => setShowAddPartner((v) => !v)}
+            >
+              <Plus /> {showAddPartner ? 'Close' : 'Onboard Partner'}
+            </button>
           </div>
 
+          <AnimatePresence>
+            {showAddPartner && (
+              <motion.form
+                className="portal-panel portal-form"
+                onSubmit={handleCreatePartner}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+              >
+                <h3>Onboard New Affiliate Team Member</h3>
+                <div className="form-three-col">
+                  <label>
+                    <span>Partner Full Name</span>
+                    <input
+                      required
+                      value={newPartner.name}
+                      onChange={(e) => setNewPartner({ ...newPartner, name: e.target.value })}
+                      placeholder="e.g. Bilal Siddiqui"
+                    />
+                  </label>
+                  <label>
+                    <span>Brokerage / Firm</span>
+                    <input
+                      required
+                      value={newPartner.company}
+                      onChange={(e) => setNewPartner({ ...newPartner, company: e.target.value })}
+                      placeholder="e.g. Margalla Capital Realty"
+                    />
+                  </label>
+                  <label>
+                    <span>Starting Commission Tier</span>
+                    <select
+                      value={newPartner.commissionRate}
+                      onChange={(e) =>
+                        setNewPartner({ ...newPartner, commissionRate: Number(e.target.value) })
+                      }
+                    >
+                      <option value={2.5}>2.5% Associate</option>
+                      <option value={3.5}>3.5% Premier</option>
+                      <option value={5.0}>5.0% Executive</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="submit" className="button button-gold">
+                  Issue Partner Code &amp; Activate
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+
           <div className="portal-panel">
-            <h3>Registered Affiliate Partners</h3>
+            <h3>Registered Affiliate Team ({affiliates.length})</h3>
             <div className="portal-table-wrap">
               <table className="portal-table">
                 <thead>
@@ -1709,7 +2634,24 @@ function AdminPortal({
           </div>
 
           <div className="portal-panel">
-            <h3>Commission Payout Requests</h3>
+            <div className="portal-panel-head">
+              <h3>Commission Payout Requests</h3>
+              <button
+                type="button"
+                className="button button-outline"
+                style={{ minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }}
+                onClick={() => {
+                  downloadCsv(
+                    'wholdings-payout-approvals.csv',
+                    ['Payout ID', 'Date', 'Method', 'Reference', 'Amount (PKR)', 'Status'],
+                    payoutHistory.map((p) => [p.id, p.date, p.method, p.reference, p.amount, p.status])
+                  );
+                  onToast('Exported Commission Payout Ledger CSV.');
+                }}
+              >
+                <FileSpreadsheet style={{ width: '14px', height: '14px' }} /> Export CSV
+              </button>
+            </div>
             <div className="portal-table-wrap">
               <table className="portal-table">
                 <thead>
@@ -1742,7 +2684,7 @@ function AdminPortal({
                             style={{ minHeight: '32px', padding: '5px 12px', fontSize: '11px' }}
                             onClick={() => onApprovePayout(p.id)}
                           >
-                            <BadgeCheck style={{ width: '14px', height: '14px' }} /> Approve & Pay
+                            <BadgeCheck style={{ width: '14px', height: '14px' }} /> Approve &amp; Pay
                           </button>
                         )}
                       </td>
@@ -1777,13 +2719,17 @@ export function PortalWorkspace({
   payoutHistory,
   onBookAppointment,
   onCancelAppointment,
+  onUpdateAppointmentStatus,
   onAddReferral,
   onRequestPayout,
   onAddProperty,
+  onEditProperty,
   onUpdatePropertyStatus,
   onDeleteProperty,
+  onRecordLead,
   onUpdateLeadStatus,
   onUpdateLeadAdvisor,
+  onAddAffiliate,
   onUpdateAffiliateTier,
   onApprovePayout,
   onToast,
@@ -1805,15 +2751,21 @@ export function PortalWorkspace({
         user={portalUser}
         properties={properties}
         leads={leads}
+        appointments={appointments}
         affiliates={affiliates}
         payoutHistory={payoutHistory}
         onAddProperty={onAddProperty}
+        onEditProperty={onEditProperty}
         onUpdatePropertyStatus={onUpdatePropertyStatus}
         onDeleteProperty={onDeleteProperty}
+        onRecordLead={onRecordLead}
         onUpdateLeadStatus={onUpdateLeadStatus}
         onUpdateLeadAdvisor={onUpdateLeadAdvisor}
+        onUpdateAppointmentStatus={onUpdateAppointmentStatus}
+        onAddAffiliate={onAddAffiliate}
         onUpdateAffiliateTier={onUpdateAffiliateTier}
         onApprovePayout={onApprovePayout}
+        onToast={onToast}
         onSwitchRole={onSwitchRole}
         onLogout={onLogout}
         onBackToSite={onBackToSite}
@@ -1826,6 +2778,7 @@ export function PortalWorkspace({
       <AffiliatePortal
         user={portalUser}
         properties={properties}
+        affiliates={affiliates}
         affiliateReferrals={affiliateReferrals}
         payoutHistory={payoutHistory}
         affiliateRecord={affiliates[0]}
