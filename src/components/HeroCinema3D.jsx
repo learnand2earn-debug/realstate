@@ -189,7 +189,11 @@ export function HeroCinema3D() {
       return undefined;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+
+    renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
@@ -209,7 +213,7 @@ export function HeroCinema3D() {
     // 1. Gently curved 3D backdrop plane with high-res Nathia Gali luxury villa photography
     const BASE_W = 16;
     const BASE_H = 9;
-    const bgGeo = new THREE.PlaneGeometry(BASE_W, BASE_H, 28, 16);
+    const bgGeo = new THREE.PlaneGeometry(BASE_W, BASE_H, isMobile ? 12 : 24, isMobile ? 8 : 14);
     const posAttr = bgGeo.attributes.position;
     for (let i = 0; i < posAttr.count; i += 1) {
       const x = posAttr.getX(i);
@@ -301,7 +305,7 @@ export function HeroCinema3D() {
 
     // 6. 3D Floating Golden Alpine Motes
     const moteTex = createSoftGlowTexture('rgba(255, 240, 198, 0.95)', 'rgba(220, 193, 138, 0.25)');
-    const MOTE_COUNT = 85;
+    const MOTE_COUNT = isMobile ? 38 : 80;
     const motePositions = new Float32Array(MOTE_COUNT * 3);
     const moteSpeeds = new Float32Array(MOTE_COUNT);
     for (let i = 0; i < MOTE_COUNT; i += 1) {
@@ -346,14 +350,19 @@ export function HeroCinema3D() {
 
     const pointer = { tx: 0, ty: 0, cx: 0, cy: 0 };
     const onPointerMove = (e) => {
+      if (isMobile) return;
       pointer.tx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
       pointer.ty = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
     };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    if (!isMobile) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+    }
 
     const clock = new THREE.Clock();
     let rafId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const minFrameMs = isMobile ? 28 : 0; // ~36fps cap on phone GPUs for silky cool performance
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -363,9 +372,11 @@ export function HeroCinema3D() {
     );
     io.observe(container);
 
-    const animate = () => {
+    const animate = (now = 0) => {
       rafId = requestAnimationFrame(animate);
       if (document.hidden || !isVisible) return;
+      if (minFrameMs > 0 && now - lastFrameTime < minFrameMs) return;
+      lastFrameTime = now;
 
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;

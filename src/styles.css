@@ -8550,3 +8550,450 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   DESKTOP + MOBILE FULL-PARITY PERFORMANCE & RESPONSIVE OPTIMIZATION
+   ========================================================================== */
+
+/* Skip off-screen layout & paint work for instant initial load & 60fps scroll */
+.properties-section,
+.about-section,
+.agents-section,
+.testimonials-section,
+.blog-section,
+.portal-showcase,
+.cta-wrap,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+/* Crisp hardware acceleration hints without excessive layers */
+.hero-content,
+.search-panel.search-panel-video,
+.map3d-card {
+  transform: translateZ(0);
+}
+
+/* Tablet & Small Laptop (<= 1180px) */
+@media (max-width: 1180px) {
+  .map-nav-pill {
+    display: inline-flex !important;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .map-nav-pill svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Tablet & Mobile Full Design Parity (<= 920px) */
+@media (max-width: 920px) {
+  .navbar,
+  .navbar.is-scrolled {
+    height: 68px;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo-img {
+    height: 34px;
+  }
+
+  .logo-divider {
+    display: inline-block !important;
+    height: 22px;
+  }
+
+  .logo-brand-sub {
+    display: flex !important;
+  }
+
+  .logo-brand-sub strong {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+  }
+
+  .logo-brand-sub small {
+    font-size: 7.5px;
+    letter-spacing: 2px;
+  }
+
+  .hero.hero-galiyat {
+    min-height: 640px;
+    padding: 90px 0 138px;
+  }
+
+  .hero.hero-galiyat .hero-content {
+    padding-inline: 18px;
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+
+  /* Keep Nathia Gali Stone Badge & Social Icons Visible on Mobile! */
+  .hero-stone-badge {
+    display: flex !important;
+    right: 16px;
+    bottom: 84px;
+    padding: 8px 12px;
+    gap: 7px;
+    border-radius: 12px;
+  }
+
+  .hero-stone-badge svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hero-stone-badge strong {
+    font-size: 13px;
+  }
+
+  .hero-stone-badge span {
+    font-size: 9.5px;
+  }
+
+  .side-social-rail {
+    display: flex !important;
+    flex-direction: row;
+    position: absolute;
+    left: 16px;
+    top: auto;
+    bottom: 86px;
+    transform: none;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .side-social-rail a {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .side-social-rail svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .scroll-explore-cta {
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 4px;
+  }
+
+  .scroll-explore-circle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .scroll-explore-cta small {
+    font-size: 10px;
+  }
+
+  /* Enterprise Portals Mobile Horizontal Tab Strip */
+  .portal-layout {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .portal-sidebar {
+    position: static !important;
+    padding: 14px !important;
+  }
+
+  .portal-user-card {
+    display: none;
+  }
+
+  .portal-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto;
+    gap: 8px !important;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .portal-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .portal-nav-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 9px 14px !important;
+  }
+
+  .portal-sidebar-footer {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+
+  .portal-sidebar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+/* Mobile Phone Optimization (<= 640px) */
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .nav-inner.container {
+    padding-inline: 14px;
+    gap: 10px;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .map-nav-pill {
+    padding: 0 10px;
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  .hero-kicker-row {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .hero-monument-title {
+    font-size: clamp(29px, 8.5vw, 42px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: 0.8px !important;
+  }
+
+  .hero-serif-subtitle {
+    font-size: 19px !important;
+    margin-top: 8px !important;
+  }
+
+  .hero.hero-galiyat p {
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .hero.hero-galiyat .hero-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .hero.hero-galiyat .hero-buttons .button {
+    min-width: 0 !important;
+    width: 100%;
+    padding-inline: 12px;
+    min-height: 44px;
+    font-size: 12px;
+    justify-content: center;
+  }
+
+  /* Compact 2-Column Mobile Glass Search Bar */
+  .search-wrap {
+    margin-top: -28px;
+  }
+
+  .search-panel.search-panel-video {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  .search-panel-video .search-field {
+    height: 42px;
+    padding: 0 10px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    background: rgba(7, 31, 25, 0.55);
+  }
+
+  .search-panel-video .search-field:nth-of-type(5) {
+    grid-column: 1 / -1;
+  }
+
+  .search-panel-video .search-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 4px;
+  }
+
+  /* Smooth Native Swipeable Property Cards on Mobile */
+  .featured-showcase-section {
+    padding-top: 34px;
+    padding-bottom: 24px;
+  }
+
+  .featured-showcase-intro {
+    max-width: 100%;
+    padding-right: 0;
+  }
+
+  .featured-showcase-intro p {
+    max-width: 100%;
+  }
+
+  .featured-cards-row {
+    display: flex !important;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding: 4px 2px 10px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .featured-cards-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .featured-cards-row > .video-prop-card-motion {
+    flex: 0 0 82vw;
+    max-width: 310px;
+    scroll-snap-align: start;
+  }
+
+  .map3d-card {
+    min-height: 310px;
+    height: 310px;
+  }
+
+  .map3d-stage,
+  .map3d-webgl-host {
+    min-height: 310px;
+    height: 310px;
+  }
+
+  /* Clean 2-Column Mobile Trust Strip */
+  .features {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .features > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .feature-card {
+    padding: 14px 12px !important;
+    gap: 10px !important;
+  }
+
+  .feature-icon-3d {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .feature-icon-3d svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Crisp 2-Column Portal KPIs on Phones */
+  .portal-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .portal-kpi-card {
+    padding: 14px !important;
+  }
+
+  .portal-kpi-card strong {
+    font-size: 20px !important;
+  }
+
+  .portal-enterprise-topbar {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .portal-topbar-logo {
+    height: 28px;
+  }
+
+  .portal-topbar-brand strong {
+    font-size: 16px;
+  }
+
+  .portal-page-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 12px;
+  }
+
+  .portal-header-actions {
+    width: 100%;
+  }
+
+  .portal-header-actions .button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Modals & Safe Area Floating Widgets */
+  .modal {
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 18px;
+  }
+
+  .map3d-webgl-host.is-modal {
+    min-height: 260px;
+    height: 260px;
+  }
+
+  .whatsapp-float {
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: 48px;
+    height: 48px;
+  }
+
+  .concierge-float-btn {
+    right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+
+  .concierge-drawer {
+    right: 12px;
+    bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+    max-height: 68dvh;
+  }
+
+  .scroll-top-ring {
+    left: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .hero.hero-galiyat .hero-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .logo-divider,
+  .logo-brand-sub {
+    display: none !important;
+  }
+}

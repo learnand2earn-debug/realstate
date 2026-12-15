@@ -154,7 +154,11 @@ export function Galiyat3DScene({
       return undefined;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+
+    renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -187,7 +191,7 @@ export function Galiyat3DScene({
     scene.add(dioramaGroup);
 
     // High-resolution relief mesh sculpted in 3D Z-depth from /images/galiyat-3d-map.jpg
-    const reliefGeo = new THREE.PlaneGeometry(PLANE_W, PLANE_H, 64, 48);
+    const reliefGeo = new THREE.PlaneGeometry(PLANE_W, PLANE_H, isMobile ? 36 : 64, isMobile ? 28 : 48);
     const loader = new THREE.TextureLoader();
 
     // Soft radial mask so the island blends seamlessly into the dark emerald card
@@ -325,7 +329,7 @@ export function Galiyat3DScene({
 
     // Floating champagne-gold ambient dust motes around the 3D island
     const moteTex = createSoftMoteTexture();
-    const MOTE_COUNT = 42;
+    const MOTE_COUNT = isMobile ? 18 : 42;
     const motePos = new Float32Array(MOTE_COUNT * 3);
     for (let i = 0; i < MOTE_COUNT; i += 1) {
       motePos[i * 3] = (Math.random() - 0.5) * 5.2;
@@ -362,6 +366,8 @@ export function Galiyat3DScene({
     const clock = new THREE.Clock();
     let rafId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const minFrameMs = isMobile ? 28 : 0;
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -371,9 +377,11 @@ export function Galiyat3DScene({
     );
     io.observe(container);
 
-    const animate = () => {
+    const animate = (now = 0) => {
       rafId = requestAnimationFrame(animate);
       if (document.hidden || !isVisible) return;
+      if (minFrameMs > 0 && now - lastFrameTime < minFrameMs) return;
+      lastFrameTime = now;
       const elapsed = clock.elapsedTime;
       const st = stateRef.current;
 
